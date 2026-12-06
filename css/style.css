@@ -12055,3 +12055,543 @@ body.radio-on:has(.radio-page) .radio-bar {
 .chess-play .chess-ask[hidden] { display: none; }
 .chess-side:has(> .chess-ask:not([hidden])) > .chess-actions { display: none; }
 @media (max-width: 860px) { .chess-play .chess-moves-box, .chess-play .chess-opts { height: 220px; } }
+
+/* ==== SAT 题库 (v1.88, #/sat) ==== */
+/* 选题: 第 1 步选科目, 第 2 步勾分类 (照官方题库) */
+.sat-step {
+  margin: 22px 0 10px;
+  font-size: 1.05rem;
+}
+
+.sat-step span {
+  color: var(--accent);
+}
+
+.sat-select {
+  display: block;
+  max-width: 380px;
+}
+
+.sat-checks {
+  display: flex;
+  flex-direction: column;
+}
+
+.sat-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.sat-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.sat-find {
+  margin-top: 26px;
+}
+
+.sat-filter-group h3 {
+  margin: 10px 0 2px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.sat-filter-group:first-child h3 {
+  margin-top: 0;
+}
+
+/* 题目表 */
+.sat-criteria-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.sat-criteria-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.sat-criteria-head a {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+
+.sat-chip {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.82rem;
+}
+
+.sat-chip b {
+  font-weight: 650;
+}
+
+.sat-filters,
+.sat-count-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.sat-label {
+  font-weight: 650;
+}
+
+.sat-pill {
+  padding: 5px 15px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.sat-pill.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sat-seg {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.sat-seg button {
+  padding: 5px 12px;
+  border: none;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.sat-seg button.on {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.sat-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.sat-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.sat-table th {
+  padding: 10px 12px;
+  background: var(--surface-2);
+  font-size: 0.88rem;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sat-table td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sat-table tr.on td {
+  background: var(--accent-soft);
+}
+
+.sat-table .sat-col-check {
+  width: 38px;
+  padding-right: 0;
+}
+
+.sat-table input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  vertical-align: middle;
+  accent-color: var(--accent);
+}
+
+.sat-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sat-sort-icon {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.sat-id {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92rem;
+}
+
+.sat-none {
+  padding: 28px 12px;
+  text-align: center;
+}
+
+/* 窄屏放不下: 题目表不列分类 */
+@media (max-width: 560px) {
+  .sat-table th:nth-child(4),
+  .sat-table td:nth-child(4) {
+    display: none;
+  }
+}
+
+.sat-pager {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 18px 0 8px;
+}
+
+.sat-sizes {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sat-sizes b {
+  color: var(--text);
+}
+
+.sat-size {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sat-pages {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.sat-pages button,
+.sat-gap {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-left: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sat-pages > :first-child {
+  border-left: none;
+}
+
+.sat-pages button {
+  cursor: pointer;
+}
+
+.sat-pages button.on {
+  background: var(--surface-2);
+  font-weight: 700;
+}
+
+.sat-pages button:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.sat-gap {
+  color: var(--muted);
+}
+
+/* 难度: 三格, 简单一格、中等两格、困难三格 */
+.sat-diff-cell {
+  display: inline-flex;
+}
+
+.sat-bars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sat-bars i {
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.sat-bars.easy i:nth-child(1) {
+  background: var(--good);
+}
+
+.sat-bars.medium i:nth-child(-n + 2) {
+  background: var(--mid);
+}
+
+.sat-bars.hard i {
+  background: var(--bad);
+}
+
+.sat-check .sat-bars i {
+  width: 14px;
+}
+
+/* 一道题: 照官方点编号弹出来的那个 */
+.sat-sheet {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.sat-q-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.sat-q-head h1 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.sat-q-head .row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .sat-q-head {
+    padding: 12px 14px;
+  }
+
+  .sat-q-head h1 {
+    font-size: 1.05rem;
+  }
+
+  .sat-meta {
+    margin: 14px;
+  }
+
+  .sat-q-left,
+  .sat-q-right {
+    padding: 16px 14px 20px;
+  }
+
+  .sat-q-foot {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+
+  .sat-q-foot .sat-show {
+    font-size: 0.85rem;
+  }
+}
+
+.sat-meta {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  margin: 16px 20px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--border);
+}
+
+.sat-meta > div {
+  background: var(--surface);
+}
+
+.sat-meta dt {
+  padding: 8px 12px;
+  background: var(--surface-2);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.sat-meta dd {
+  margin: 0;
+  padding: 9px 12px;
+}
+
+@media (max-width: 640px) {
+  .sat-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sat-meta > div:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.sat-q-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  border-top: 1px solid var(--line);
+}
+
+.sat-q-left,
+.sat-q-right {
+  padding: 18px 20px 24px;
+}
+
+.sat-q-left {
+  border-right: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .sat-q-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sat-q-left {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+}
+
+.sat-q-body h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.sat-passage,
+.sat-question {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+
+.sat-passage {
+  margin: 14px 0;
+}
+
+.sat-question {
+  margin-top: 14px;
+}
+
+.sat-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sat-rationale {
+  scroll-margin-bottom: 90px; /* 答完往下滚时不被底下那条挡住 */
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.sat-rationale p {
+  margin: 0 0 8px;
+}
+
+.sat-verdict {
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+
+.sat-verdict.good {
+  color: var(--good);
+}
+
+.sat-verdict.bad {
+  color: var(--bad);
+}
+
+.sat-note {
+  line-height: 1.7;
+}
+
+.sat-q-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--surface);
+}
+
+.sat-q-foot .sat-show {
+  margin-right: auto;
+  font-size: 0.92rem;
+}
+
+/* 题目集里、导入时的 SAT 题 */
+.qi-tag.sat-diff.easy {
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.qi-tag.sat-diff.medium {
+  background: var(--mid-soft);
+  color: var(--mid);
+}
+
+.qi-tag.sat-diff.hard {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.sat-qid {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.mk-question.sat-snippet {
+  font-weight: 400;
+}

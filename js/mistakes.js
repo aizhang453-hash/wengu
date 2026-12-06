@@ -10,6 +10,8 @@
 //     kind      题型 (自己写的; 空着的按题目猜, 见 guessKind)
 //     review    { right, wrong, streak (连对几次), interval, s, d, due, at, mastered }  重做的记录, 用 FSRS 排 (srs.js)
 //     images    图片 (media.js 的 id): 题目截图、函数图像、几何图……
+//     sat       SAT 题库的题 (v1.88, sat.js) 才有: { id 官方的 Question ID, test 'rw' | 'math', domain, skill 官方的英文名, diff 'easy' | 'medium' | 'hard' };
+//               别的题是 null。SAT 题都放在题目集 SAT_QSET 里 (题目集页不列, 在 SAT 页看); SAT 题不排复习 (review 一直是 null)
 //     createdAt, updatedAt (改了题目) }
 // 重做连对 3 次算掌握, 不再排进复习。
 
@@ -27,11 +29,30 @@ export const QSET_PREFIX = 'qset:'; // 删除记录里题目集 id 的前缀
 export const MAX_QSET_TITLE = 60;
 export const UNSORTED = '未分类';
 
+// SAT 题库的题放的题目集 (sat.js; 题目集页、首页不列它)
+export const SAT_QSET = 'sat';
+const SAT_DIFFS = ['easy', 'medium', 'hard'];
+
 const str = (v) => (typeof v === 'string' ? v : '');
+
+// 官方的 Question ID (像 0a1b2c3d, 8 位): 小写, 只留字母数字; 前面写了「Question ID:」的去掉。不像的返回 ''
+export function cleanQid(v) {
+  const s = String(typeof v === 'number' ? v : str(v))
+    .replace(/^\s*(?:question\s*id|qid|id|编号|题号)\s*[:：#]?\s*/i, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+  return s.length >= 4 && s.length <= 24 ? s : '';
+}
+
+export function cleanSat(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const text = (v) => str(v).trim().slice(0, 120);
+  return { id: cleanQid(raw.id), test: raw.test === 'math' || raw.test === 'rw' ? raw.test : '', domain: text(raw.domain), skill: text(raw.skill), diff: SAT_DIFFS.includes(raw.diff) ? raw.diff : '' };
+}
 const index = (v, n) => (Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) < n ? Number(v) : -1);
 
 export function newMistake(id, now = Date.now(), set = '') {
-  return { id, set, type: 'choice', passage: '', question: '', images: [], options: ['', '', '', ''], correct: -1, mine: -1, answer: '', mineText: '', note: '', kind: '', review: null, createdAt: now, updatedAt: now };
+  return { id, set, type: 'choice', passage: '', question: '', images: [], options: ['', '', '', ''], correct: -1, mine: -1, answer: '', mineText: '', note: '', kind: '', review: null, sat: null, createdAt: now, updatedAt: now };
 }
 
 function cleanReview(r) {
@@ -47,9 +68,10 @@ export function cleanMistake(raw) {
   if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id) return null;
   const now = Date.now();
   const options = (Array.isArray(raw.options) ? raw.options : []).slice(0, MAX_OPTIONS).map((o) => (o == null || typeof o === 'object' ? '' : String(o)));
+  const sat = cleanSat(raw.sat);
   return {
     id: raw.id,
-    set: typeof raw.set === 'string' ? raw.set : '',
+    set: sat ? SAT_QSET : typeof raw.set === 'string' ? raw.set : '',
     type: raw.type === 'input' ? 'input' : 'choice',
     passage: str(raw.passage),
     question: str(raw.question),
@@ -61,7 +83,8 @@ export function cleanMistake(raw) {
     mineText: str(raw.mineText),
     note: str(raw.note),
     kind: str(raw.kind).trim().slice(0, MAX_KIND),
-    review: cleanReview(raw.review),
+    review: sat ? null : cleanReview(raw.review),
+    sat,
     createdAt: Number(raw.createdAt) || now,
     updatedAt: Number(raw.updatedAt) || now,
   };
@@ -181,10 +204,12 @@ export function matchesSearch(m, query) {
 }
 
 // 同步: 两边各有的都留; 同一道题, 内容听最后改过的, 重做记录听最后做过的
+// SAT 题库的 sat 一边没有 (还没更新的旧版本存过、丢了) 就用另一边的
 export function mergeMistake(a, b) {
   const content = (b.updatedAt ?? 0) > (a.updatedAt ?? 0) ? b : a;
+  const other = content === b ? a : b;
   const review = (b.review?.at ?? 0) > (a.review?.at ?? 0) ? b.review : a.review ?? b.review;
-  return { ...content, review, createdAt: Math.min(a.createdAt, b.createdAt), updatedAt: Math.max(a.updatedAt, b.updatedAt) };
+  return { ...content, sat: content.sat ?? other.sat ?? null, review, createdAt: Math.min(a.createdAt, b.createdAt), updatedAt: Math.max(a.updatedAt, b.updatedAt) };
 }
 
 // ---- 题型 ----

@@ -261,7 +261,7 @@ export function situation(store, now = Date.now()) {
     // 这次连续打卡从哪天开始 (今天还没学就从昨天往前数)
     streakFrom: s ? dayKey(daysLater(now, (today ? 0 : -1) - (s - 1))) : '',
     idleDays: idleDays(data.activity, now) ?? 0,
-    mistakes: dueMistakes(data.mistakes, now).length,
+    mistakes: dueMistakes(store.qsetMistakes(), now).length, // SAT 题库的题 (v1.88) 不算
     leeches: countLeeches(sets),
     examDays: nearestExam([...data.sets, ...data.folders], now)?.days ?? null,
     tomorrow: dueTomorrow(store.dailySets(), now) + q.held,
@@ -389,11 +389,13 @@ export function insight(store, now = Date.now()) {
       if (v) days7++;
     } else answersPrev += v;
   }
-  const mastered = data.mistakes.filter((m) => m.review?.mastered).length;
+  // 题目集的题 (SAT 题库的不算, v1.88)
+  const mistakes = store.qsetMistakes();
+  const mastered = mistakes.filter((m) => m.review?.mastered).length;
   // 错得最多的题型 (错题有 5 道以上, 这类占三成以上才说)
-  const kinds = kindStats(data.mistakes);
+  const kinds = kindStats(mistakes);
   const top = kinds[0];
-  const topKind = data.mistakes.length >= 5 && top && top.kind !== OTHER_KIND && top.total >= 3 && top.total / data.mistakes.length >= 0.3 ? { ...top, share: top.total / data.mistakes.length } : null;
+  const topKind = mistakes.length >= 5 && top && top.kind !== OTHER_KIND && top.total >= 3 && top.total / mistakes.length >= 0.3 ? { ...top, share: top.total / mistakes.length } : null;
   return {
     at: now,
     perCard,
@@ -404,7 +406,7 @@ export function insight(store, now = Date.now()) {
     topKind,
     bestTime: timeInfo(store, sets, now),
     leech: worst ? { term: shortText(worst.card.term) || shortText(worst.card.def) || '这张卡片', lapses: worst.lapses, setId: worst.set.id, cardId: worst.card.id } : null,
-    week: { days7, answers7, answersPrev, fresh7, studied, mature, mastered, mistakesLeft: data.mistakes.length - mastered, topKind },
+    week: { days7, answers7, answersPrev, fresh7, studied, mature, mastered, mistakesLeft: mistakes.length - mastered, topKind },
   };
 }
 

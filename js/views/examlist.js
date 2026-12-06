@@ -28,7 +28,7 @@ export function examInfo(store, now = Date.now()) {
       if (star.has(card.id)) starred++;
     }
   }
-  const mistakes = store.data.mistakes;
+  const mistakes = store.qsetMistakes(); // SAT 题库的题不算 (v1.88)
   const top = kindStats(mistakes).filter((k) => k.left).sort((a, b) => b.left - a.left)[0] ?? null;
   return {
     ...exam,

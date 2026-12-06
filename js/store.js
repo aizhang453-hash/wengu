@@ -1,7 +1,7 @@
 import { schedule, replay, dayKey, useParameters, isLapse, cleanRetention, startOfDay, daysLater, DAY, DEFAULT_RETENTION } from './srs.js';
 import { cleanDiagram } from './diagram.js';
 import { quizToMistakes } from './quiz.js';
-import { cleanMistake, firstReview, reviewAfter, mergeMistake, attempted, PREFIX as MISTAKE_PREFIX, cleanQset, mergeQset, newQset, autoGroup, autoQsetId, QSET_PREFIX } from './mistakes.js';
+import { cleanMistake, firstReview, reviewAfter, mergeMistake, attempted, PREFIX as MISTAKE_PREFIX, cleanQset, mergeQset, newQset, autoGroup, autoQsetId, QSET_PREFIX, SAT_QSET } from './mistakes.js';
 import { cleanLog, mergeLogs, addReview, addReviews, dropReview, fullHistory, historyOf, subtractLogs, recentLog, pack, unpack, encodeReview, GOOD, AGAIN } from './revlog.js';
 import { cleanPlan, planOf, DEFAULT_REVIEW_CAP, MAX_REVIEW_CAP } from './plan.js';
 import { mergeData, mergeSettings, mergeSet, mergeFolder } from './merge.js';
@@ -19,7 +19,8 @@ export const KEY = 'wengu:v1';
 // 存档是哪一版的程序存的 (v1.86.2)。存档里加了新东西 (新的一块, 或者旧的一块里加了新字段) 就加一; 只能加, 不能减。
 // 为什么: 开了好几天没刷新的旧网页不认识新东西, 它一存就把新东西冲掉 (2026-11-15 用户在电脑网页上每次都要重填 chess.com 用户名)。
 // 所以每次存顺便记下版本; 旧网页看见更新的版本存过, 就不再存、不再同步, 等刷新 (app.js checkOutdated)
-export const DATA_VER = 2;
+// 3 (v1.88): 题目集的题多了 sat (SAT 题库的 Question ID、难度、技能)
+export const DATA_VER = 3;
 export const VER_KEY = 'wengu:data-ver';
 
 // 时间 + 同一毫秒里第几个 + 随机几位, 14 个字 (以前用 36 个字的 UUID; 一张卡片的 id 要存好几遍, 几千张能省不少地方)
@@ -72,7 +73,8 @@ const DELETED_KEEP_MS = 120 * 24 * 60 * 60 * 1000; // 删除记录留 120 天
 
 // 存的时候卡片上空着的图片、录音不写 (读回来 cleanSet 会补上), 几千张卡片省一成多地方
 const EMPTY_MEDIA = new Set(['image', 'termAudio', 'defAudio']);
-const compact = (key, value) => (value === '' && EMPTY_MEDIA.has(key) ? undefined : value);
+// 不是 SAT 题库的题, sat 是 null, 不用存
+const compact = (key, value) => ((value === '' && EMPTY_MEDIA.has(key)) || (key === 'sat' && value === null) ? undefined : value);
 
 // 改过的卡片记 edited (这张最后改的时间), 新加的也算; 删掉的记在 deleted['card:id']: 同步时一张一张合, 两台设备各加的卡片都不丢。
 // (新建的卡片集不用记: 别的设备还没有)
@@ -276,8 +278,9 @@ function placeLoose(data) {
   const byId = new Map(data.qsets.map((q) => [q.id, q]));
   for (const m of data.mistakes) {
     if (byId.has(m.set)) continue;
-    const title = autoGroup(m);
-    const id = autoQsetId(title);
+    // SAT 题库的题 (sat.js) 都在 SAT_QSET 里
+    const title = m.sat ? 'SAT' : autoGroup(m);
+    const id = m.sat ? SAT_QSET : autoQsetId(title);
     const q = byId.get(id);
     if (q) q.createdAt = Math.min(q.createdAt, m.createdAt);
     else {
@@ -689,13 +692,45 @@ export class Store {
     return this.data.mistakes.find((m) => m.id === id) ?? null;
   }
 
+  // 题目集页、首页、菜单、温温数的题: 不算 SAT 题库的 (SAT 页单独算)
+  qsetMistakes() {
+    return this.allMistakes().filter((m) => !m.sat);
+  }
+
+  // SAT 题库的题 (sat.js)
+  satQuestions() {
+    return this.allMistakes().filter((m) => m.sat);
+  }
+
+  // SAT 题库刷了一道: 不记对错、不排复习 (用户 2026-12-05 说题库不要遗忘曲线), 只算进今天的打卡
+  recordSatAnswer(now = Date.now()) {
+    this.touchActivity(now);
+    this.save();
+  }
+
+  // 导入 SAT 题 (都是写完整了的): 一起存, 存不下就全不要 (抛错)。已经有的 (id 一样 = 同一个 Question ID) 跳过。返回加了几道
+  addSatQuestions(list, now = Date.now()) {
+    return this.transaction(() => {
+      let n = 0;
+      for (const m of list) {
+        if (!m.sat || this.getMistake(m.id)) continue;
+        this.putMistake(m, now);
+        n++;
+      }
+      return n;
+    });
+  }
+
   // 新记的: 做错的明天开始排进复习, 还没做过的今天就排上; 改题目不动重做记录。
   // 题目集写的不对 (没写、已经没了) 的按题型放 (跟 placeLoose 一样); 题目集算刚动过 (排到前面)
   putMistake(mistake, now = Date.now()) {
     const clean = cleanMistake({ ...mistake, updatedAt: now });
     const i = this.data.mistakes.findIndex((m) => m.id === clean.id);
     const prev = this.data.mistakes[i];
-    if (!this.getQset(clean.set)) {
+    if (clean.sat) {
+      // SAT 题库的题: 放 SAT_QSET (cleanMistake 已经放好了), 没有就建
+      if (!this.getQset(SAT_QSET)) this.data.qsets.push(newQset(SAT_QSET, 'SAT', now));
+    } else if (!this.getQset(clean.set)) {
       const title = autoGroup(clean);
       clean.set = autoQsetId(title);
       if (!this.getQset(clean.set)) this.data.qsets.push(newQset(clean.set, title, now));
@@ -705,7 +740,7 @@ export class Store {
     qset.updatedAt = Math.max(qset.updatedAt, now);
     if (i === -1) {
       clean.createdAt = now;
-      clean.review ??= firstReview(now, !attempted(clean));
+      if (!clean.sat) clean.review ??= firstReview(now, !attempted(clean)); // SAT 题库的题不排复习
       this.data.mistakes.push(clean);
     } else {
       clean.review = prev.review;
@@ -740,6 +775,7 @@ export class Store {
   recordMistake(id, correct, now = Date.now()) {
     const m = this.getMistake(id);
     if (!m) return null;
+    if (m.sat) return null; // SAT 题库的题不排复习 (用 recordSatAnswer)
     m.review = reviewAfter(m.review, correct, now);
     this.touchActivity(now);
     this.save();
@@ -748,8 +784,9 @@ export class Store {
 
   // ---- 题目集 ----
   // 最近动过的 (改名、加题、移进题) 在前面
+  // SAT 题库的题目集不列 (在 SAT 页看)
   allQsets() {
-    return [...this.data.qsets].sort((a, b) => b.updatedAt - a.updatedAt || a.title.localeCompare(b.title));
+    return this.data.qsets.filter((q) => q.id !== SAT_QSET).sort((a, b) => b.updatedAt - a.updatedAt || a.title.localeCompare(b.title));
   }
 
   getQset(id) {

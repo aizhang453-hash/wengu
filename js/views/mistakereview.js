@@ -15,8 +15,9 @@ import { qsetHref } from './mistakes.js';
 import { sound } from './match.js';
 
 // 要做哪些题、做完回哪、没有题时怎么说
+// SAT 题库的题 (v1.88) 不在这里做 (不排复习, 在 SAT 页刷)
 export function reviewScope(store, which = null, sub = null) {
-  let all = store.allMistakes();
+  let all = store.qsetMistakes();
   let back = '#/mistakes';
   let backText = '全部题目集';
   let mode = which;

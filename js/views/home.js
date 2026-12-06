@@ -25,7 +25,9 @@ function todayCard(store, sets, go) {
   const today = todayAll(store);
   const fresh = today.fresh.length;
   const reviews = today.reviews.length;
-  const mistakes = dueMistakes(store.data.mistakes).length;
+  // SAT 题库的题 (v1.88) 不算, 在 SAT 页做
+  const qsetMistakes = store.qsetMistakes();
+  const mistakes = dueMistakes(qsetMistakes).length;
   const cards = fresh + reviews;
   const days = streak(store.data.activity);
   const week = lastDays(store.data.activity, 7);
@@ -40,7 +42,7 @@ function todayCard(store, sets, go) {
     h(
       'div',
       { class: 'today-main' },
-      h('div', { class: 'today-stats' }, stat(fresh, '新词', 'new', '#/review'), stat(reviews, '复习', 'due', '#/review'), store.data.mistakes.length ? stat(mistakes, '错题', 'mistake', '#/mistakes/review') : null),
+      h('div', { class: 'today-stats' }, stat(fresh, '新词', 'new', '#/review'), stat(reviews, '复习', 'due', '#/review'), qsetMistakes.length ? stat(mistakes, '错题', 'mistake', '#/mistakes/review') : null),
       h(
         'div',
         { class: 'today-actions' },

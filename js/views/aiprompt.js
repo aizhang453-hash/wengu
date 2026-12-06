@@ -3,7 +3,8 @@
 
 import { h, toast, icon } from '../dom.js';
 
-export function promptControls(prompt, { primary = true } = {}) {
+// copied: 复制好了提示的话 (默认是拍照用的)
+export function promptControls(prompt, { primary = true, copied = '已复制，请粘贴到 AI 对话中并发送照片' } = {}) {
   const box = h('textarea', { class: 'input ai-prompt', rows: 12, readonly: true, 'aria-label': '给 AI 的话' });
   box.value = prompt;
   const details = h('details', { class: 'ai-prompt-box' }, h('summary', {}, '查看提示词'), box);
@@ -15,7 +16,7 @@ export function promptControls(prompt, { primary = true } = {}) {
       onclick: async () => {
         try {
           await navigator.clipboard.writeText(prompt);
-          toast('已复制，请粘贴到 AI 对话中并发送照片');
+          toast(copied);
         } catch {
           details.open = true;
           box.focus();

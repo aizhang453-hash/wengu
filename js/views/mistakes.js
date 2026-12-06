@@ -7,12 +7,14 @@
 import { h, fill, toast, menuButton, icon, askText, openDialog } from '../dom.js';
 import { rich, cardImage } from '../cardview.js';
 import { DAY } from '../srs.js';
-import { dueMistakes, mistakeStatus, matchesSearch, answerLabel, mineLabel, kindOf, kindIn, kindStats, attempted, qsetCounts } from '../mistakes.js';
+import { dueMistakes, mistakeStatus, matchesSearch, answerLabel, mineLabel, kindOf, kindIn, kindStats, attempted, qsetCounts, SAT_QSET } from '../mistakes.js';
+import { DIFFS, skillName } from '../sat.js';
 
 const FILTER_KEY = 'wengu:mistakes-filter';
 export const LAST_QSET_KEY = 'wengu:last-qset'; // 上次往哪个题目集里记的: 下次记题先选上它
 
-export const qsetHref = (id) => `#/mistakes/set/${encodeURIComponent(id)}`;
+// SAT 题库的题目集 (sat.js) 在 SAT 页看
+export const qsetHref = (id) => (id === SAT_QSET ? '#/sat' : `#/mistakes/set/${encodeURIComponent(id)}`);
 const reviewHref = (id, sub = '') => `#/mistakes/review/set:${encodeURIComponent(id)}${sub ? `/${sub}` : ''}`;
 const qsetName = (q) => q?.title || '未命名题目集';
 
@@ -94,6 +96,8 @@ export function qsetPicker(store, initial = '', onChange = null) {
 // 一道题 (列表里): 状态、题型、题目、答案、笔记; 下面重做、编辑、删除。
 // opts: { qset 在题目集里看 (题型去掉科目), setTag 写出在哪个题目集 (搜所有题时), selecting, picked, toggle, onDelete }
 export function itemEl(store, m, now, opts = {}) {
+  // SAT 题库的题 (sat.js): 不排复习, 没有状态; 不露答案、解析 (题库的题); 写难度、技能
+  const sat = Boolean(m.sat);
   const st = mistakeStatus(m, now);
   const mine = mineLabel(m);
   const box = opts.selecting ? h('input', { type: 'checkbox', class: 'mk-pick', checked: opts.picked, 'aria-label': '选择这道题', onchange: opts.toggle }) : null;
@@ -109,27 +113,30 @@ export function itemEl(store, m, now, opts = {}) {
       'div',
       { class: 'mk-item-head' },
       box,
-      h('span', { class: `mk-status ${st}` }, statusText(m, now)),
+      sat ? null : h('span', { class: `mk-status ${st}` }, statusText(m, now)),
       where ? h('a', { class: 'qi-tag mk-set-tag', href: qsetHref(where.id) }, qsetName(where)) : null,
-      h('span', { class: `qi-tag mk-kind${m.kind ? '' : ' guess'}`, title: m.kind ? '题型' : '自动识别的题型，可在编辑中修改' }, opts.qset ? kindIn(m, opts.qset) : kindOf(m)),
+      m.sat
+        ? [m.sat.diff ? h('span', { class: `qi-tag sat-diff ${m.sat.diff}` }, DIFFS[m.sat.diff]) : null, h('span', { class: 'qi-tag mk-kind', title: m.sat.skill }, skillName(m.sat))]
+        : h('span', { class: `qi-tag mk-kind${m.kind ? '' : ' guess'}`, title: m.kind ? '题型' : '自动识别的题型，可在编辑中修改' }, opts.qset ? kindIn(m, opts.qset) : kindOf(m)),
       h('span', { class: 'qi-tag' }, m.type === 'input' ? '填空题' : '选择题'),
       // 还没做过的练习题 (没记我的答案, 也还没重做过)
-      attempted(m) || m.review?.right || m.review?.wrong ? null : h('span', { class: 'qi-tag' }, '未作答'),
-      m.passage ? h('span', { class: 'qi-tag' }, '含材料') : null,
+      m.sat || attempted(m) || m.review?.right || m.review?.wrong ? null : h('span', { class: 'qi-tag' }, '未作答'),
+      m.passage && !m.sat ? h('span', { class: 'qi-tag' }, '含材料') : null,
       m.images.length ? h('span', { class: 'qi-tag' }, `${m.images.length} 张图`) : null,
       m.review?.right || m.review?.wrong ? h('span', { class: 'muted small' }, `重做 ${m.review.right + m.review.wrong} 次，答对 ${m.review.right} 次`) : null,
     ),
-    m.question ? h('div', { class: 'mk-question' }, rich(m.question)) : null,
+    // SAT 阅读写作的问法都差不多 (Which choice completes the text…), 列表里先看文章
+    m.sat && m.passage ? h('div', { class: 'mk-question sat-snippet' }, rich(m.passage)) : m.question ? h('div', { class: 'mk-question' }, rich(m.question)) : null,
     m.images.length ? h('div', { class: 'mk-thumbs' }, m.images.slice(0, 3).map((id) => cardImage(id, 'mk-thumb'))) : null,
-    h('div', { class: 'mk-line ok' }, h('span', { class: 'mk-line-label' }, '正确答案'), rich(answerLabel(m))),
+    sat ? null : h('div', { class: 'mk-line ok' }, h('span', { class: 'mk-line-label' }, '正确答案'), rich(answerLabel(m))),
     mine ? h('div', { class: 'mk-line bad' }, h('span', { class: 'mk-line-label' }, '我的答案'), rich(mine)) : null,
-    m.note ? h('div', { class: 'mk-note' }, rich(m.note)) : null,
+    m.note && !sat ? h('div', { class: 'mk-note' }, rich(m.note)) : null,
     opts.selecting
       ? null
       : h(
           'div',
           { class: 'row mk-actions' },
-          h('a', { class: 'btn small', href: `#/mistakes/review/${encodeURIComponent(m.id)}` }, '重做'),
+          sat ? h('a', { class: 'btn small', href: `#/sat/q/${encodeURIComponent(m.id)}` }, '做这道') : h('a', { class: 'btn small', href: `#/mistakes/review/${encodeURIComponent(m.id)}` }, '重做'),
           h('a', { class: 'btn small', href: `#/mistakes/${encodeURIComponent(m.id)}/edit` }, '编辑'),
           h(
             'button',
@@ -206,7 +213,7 @@ const addMenu = (setId = '') =>
 // ---- 题目集页 (v1.63 以前叫「错题集」): 所有题目集 ----
 export function renderMistakes({ store, go }) {
   const qsets = store.allQsets();
-  const all = store.allMistakes();
+  const all = store.qsetMistakes();
   const now = Date.now();
   const bySet = new Map(qsets.map((q) => [q.id, []]));
   for (const m of all) bySet.get(m.set)?.push(m);

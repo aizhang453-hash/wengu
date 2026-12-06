@@ -146,7 +146,7 @@ export function kindName(text) {
 const INPUT_TYPE = /input|fill|blank|填空|grid|spr|free|short|open|produced|numeric|written|简答|计算/i;
 const CHOICE_TYPE = /choice|select|选择|单选|^mcq?$|multiple/i;
 
-function toMistake(raw, id) {
+export function toMistake(raw, id) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const pick = picker(raw);
   const options = optionList(pick('options', '选项', 'choices', 'answerChoices'));
@@ -176,7 +176,7 @@ function toMistake(raw, id) {
 }
 
 // 一段 JSON 里的每道题
-function questionsIn(v) {
+export function questionsIn(v) {
   if (Array.isArray(v)) return v.flatMap((x) => (x && typeof x === 'object' && !Array.isArray(x) && listIn(x) ? questionsIn(x) : [x]));
   if (!v || typeof v !== 'object') return [];
   return listIn(v) ? questionsIn(listIn(v)) : [v];

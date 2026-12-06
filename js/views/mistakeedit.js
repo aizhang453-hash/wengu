@@ -21,6 +21,8 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
   if (id && !existing) {
     return { title: '找不到', el: h('section', { class: 'empty' }, h('h1', {}, '题目不存在'), h('a', { class: 'btn primary', href: '#/mistakes' }, '返回题目集')) };
   }
+  // SAT 题库的题 (v1.88): 题目集、题型不能改 (在 SAT 页、按官方的技能分)
+  const isSat = Boolean(existing?.sat);
   const queue = existing ? [] : queued;
   queued = [];
   const total = queue.length; // 导入的一共几道 (0: 不是导入的)
@@ -110,7 +112,7 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
   const importNote = h('p', { class: 'muted' });
   const footEl = h('div', { class: 'row end' });
   function drawHead() {
-    headEl.textContent = existing ? '编辑错题' : total > 1 ? `核对导入（${total - queue.length} / ${total}）` : total ? '核对导入' : '记录错题';
+    headEl.textContent = isSat ? '编辑题目' : existing ? '编辑错题' : total > 1 ? `核对导入（${total - queue.length} / ${total}）` : total ? '核对导入' : '记录错题';
     if (!total) return;
     drawNote();
     fill(
@@ -214,7 +216,7 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
   }
 
   function save(again = false) {
-    const m = tidyMistake({ ...draft, set: picker.value });
+    const m = tidyMistake({ ...draft, set: isSat ? draft.set : picker.value });
     const problem = mistakeProblem(m);
     if (problem) {
       problemEl.textContent = `⚠ ${problem}`;
@@ -288,7 +290,7 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
     );
   }
   return {
-    title: existing ? '编辑错题' : total ? '核对导入' : '记录错题',
+    title: isSat ? '编辑题目' : existing ? '编辑错题' : total ? '核对导入' : '记录错题',
     el: h(
       'section',
       {
@@ -312,8 +314,7 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
       backEl,
       h('div', { class: 'page-head' }, headEl, h('div', { class: 'row' }, h('div', { class: 'chips', role: 'group', 'aria-label': '题型' }, typeBtns))),
       total ? importNote : existing ? null : h('p', { class: 'muted small' }, '也可以', h('a', { href: draft.set ? `#/mistakes/import/${encodeURIComponent(draft.set)}` : '#/mistakes/import' }, '拍照录入'), '。'),
-      h('label', { class: 'ask-label' }, '题目集'),
-      picker.el,
+      isSat ? null : [h('label', { class: 'ask-label' }, '题目集'), picker.el],
       h('label', { class: 'ask-label' }, '材料（选填）'),
       passageEl,
       h('label', { class: 'ask-label' }, '题目'),
@@ -323,10 +324,7 @@ export function renderMistakeEdit({ store, go }, id = null, { set = null } = {})
       answersEl,
       h('label', { class: 'ask-label' }, '解析'),
       noteEl,
-      h('label', { class: 'ask-label' }, '题型'),
-      kindEl,
-      kindList,
-      kindHint,
+      isSat ? null : [h('label', { class: 'ask-label' }, '题型'), kindEl, kindList, kindHint],
       problemEl,
       footEl,
     ),

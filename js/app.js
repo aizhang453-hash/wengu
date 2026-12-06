@@ -9,6 +9,7 @@
 //                         #/mistakes/new 记一道, #/mistakes/import 拍照让 AI 记 (后面加 /<题目集>: 先选上那个题目集), #/mistakes/<id>/edit 改,
 //                         #/mistakes/review 重做今天该做的, /review/all 还没掌握的全做, /review/<id> 只做一道,
 //                         /review/set:<题目集> 这个题目集今天该做的 (再加 /all 还没掌握的全做, /kind:<题型> 这类的))
+//   #/sat                 SAT 题库 (v1.88, 照官方题库): 选科目、分类; #/sat/results 题目表 (按难度、技能筛, 勾选); #/sat/q/<题> 做一道; #/sat/import 导入 (官方题库的 PDF 给 AI 认)
 //   #/share/<..>          打开别人分享的卡片集
 //   #/quizlet             从 Quizlet 一键搬 (书签小工具)
 //   #/read                书斋 (书库): 古代启蒙读物 (#/read/<书> 目录, #/read/<书>/<第几篇> 读一篇)
@@ -70,6 +71,7 @@ import { renderMistakes, renderQset } from './views/mistakes.js';
 import { renderMistakeEdit } from './views/mistakeedit.js';
 import { renderMistakeReview } from './views/mistakereview.js';
 import { renderMistakeImport } from './views/mistakeimport.js';
+import { renderSat, renderSatResults, renderSatQuestion, renderSatImport } from './views/sat.js';
 import { renderSettings } from './views/settings.js';
 import { renderLibrary, renderBook, renderPiece, renderAuthor } from './views/read.js';
 import { renderNews, renderArticle } from './views/news.js';
@@ -89,7 +91,7 @@ document.addEventListener('visibilitychange', () => {
 
 // 数据变了 (别的标签页存了、别的设备同步来了、过了一夜): 首页、卡片集页这些重画, 停在原来的地方;
 // 正在背、正在编辑的不打断。开着窗口 (正在改卡片、定计划) 时先不画, 关了再画, 免得打了一半的字没了
-const REFRESHABLE = ['home', 'set', 'folder', 'search', 'games', 'mistakes', 'qset', 'stats', 'arcade', 'settings', 'read', 'read-book', 'pet'];
+const REFRESHABLE = ['home', 'set', 'folder', 'search', 'games', 'mistakes', 'qset', 'sat', 'sat-results', 'stats', 'arcade', 'settings', 'read', 'read-book', 'pet'];
 let refreshLater = null;
 function refreshPage(pages = REFRESHABLE) {
   if (!pages.includes(current?.page)) return;
@@ -148,6 +150,12 @@ function parse(hash) {
     if (parts[1] === 'import') return { page: 'mistake-import', set: parts[2] ?? null };
     if (parts[1] === 'review') return { page: 'mistake-review', which: parts[2] ?? null, sub: parts[3] ?? null };
     if (parts[2] === 'edit') return { page: 'mistake-edit', mistake: parts[1] };
+  }
+  if (parts[0] === 'sat') {
+    if (parts[1] === 'import') return { page: 'sat-import' };
+    if (parts[1] === 'results') return { page: 'sat-results' };
+    if (parts[1] === 'q' && parts[2]) return { page: 'sat-q', id: parts[2] };
+    return { page: 'sat' };
   }
   if (parts[0] === 'folder' && parts[1]) return { page: 'folder', id: parts[1] };
   if (parts[0] === 'review') return parts[1]?.startsWith('practice:') ? { page: 'review', id: null, practice: parts[1].slice(9) } : { page: 'review', id: parts[1] ?? null };
@@ -234,6 +242,10 @@ function render() {
   else if (route.page === 'mistake-edit') view = renderMistakeEdit(ctx, route.mistake, { set: route.set });
   else if (route.page === 'mistake-review') view = renderMistakeReview(ctx, route.which, route.sub);
   else if (route.page === 'mistake-import') view = renderMistakeImport(ctx, { set: route.set });
+  else if (route.page === 'sat') view = renderSat(ctx);
+  else if (route.page === 'sat-import') view = renderSatImport(ctx);
+  else if (route.page === 'sat-results') view = renderSatResults(ctx);
+  else if (route.page === 'sat-q') view = renderSatQuestion(ctx, route.id);
   else if (route.page === 'folder') view = renderFolder(ctx, route.id);
   else if (route.page === 'review') view = renderReview(ctx, route.id, { practice: route.practice });
   else if (route.page === 'stats') view = renderStats(ctx, route.id);
