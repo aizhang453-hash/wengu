@@ -130,6 +130,7 @@ const FILES = [
   'js/revlog.js',
   'js/rich.js',
   'js/sat.js',
+  'js/satrun.js',
   'js/scope.js',
   'js/search.js',
   'js/share.js',

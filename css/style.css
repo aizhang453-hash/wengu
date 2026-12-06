@@ -12230,6 +12230,18 @@ body.radio-on:has(.radio-page) .radio-bar {
 @media (max-width: 860px) { .chess-play .chess-moves-box, .chess-play .chess-opts { height: 220px; } }
 
 /* ==== SAT 题库 (v1.88, #/sat) ==== */
+
+/* 继续做题 (v1.89.1): 手机上三个按钮一行放不下, 它自己占一行 */
+@media (max-width: 640px) {
+  .sat-page .page-head .row:has(.sat-resume) {
+    flex-wrap: wrap;
+  }
+
+  .sat-resume {
+    flex: 1 0 100%;
+    justify-content: center;
+  }
+}
 /* 选题: 第 1 步选科目, 第 2 步勾分类 (照官方题库) */
 .sat-step {
   margin: 22px 0 10px;

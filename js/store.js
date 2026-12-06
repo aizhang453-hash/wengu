@@ -10,6 +10,7 @@ import { cleanArcade, mergeArcade, addScore } from './arcade.js';
 import { cleanReading, mergeReading } from './reading.js';
 import { cleanRadio, mergeRadio, withFavorite, withRecent, oldFavorites } from './radio.js';
 import { cleanChess, mergeChess } from './chessdata.js';
+import { cleanRun, cleanSatRun, mergeSatRun } from './satrun.js';
 
 // 卡片集都存在浏览器的 localStorage 里, 不用注册、不用服务器。
 // 清浏览器数据会丢, 所以首页有「导出备份」。
@@ -20,7 +21,8 @@ export const KEY = 'wengu:v1';
 // 为什么: 开了好几天没刷新的旧网页不认识新东西, 它一存就把新东西冲掉 (2026-11-15 用户在电脑网页上每次都要重填 chess.com 用户名)。
 // 所以每次存顺便记下版本; 旧网页看见更新的版本存过, 就不再存、不再同步, 等刷新 (app.js checkOutdated)
 // 3 (v1.88): 题目集的题多了 sat (SAT 题库的 Question ID、难度、技能)
-export const DATA_VER = 3;
+// 4 (v1.89.1): 多了 satRun (SAT 正在做的那组题, 继续做题用)
+export const DATA_VER = 4;
 export const VER_KEY = 'wengu:data-ver';
 
 // 时间 + 同一毫秒里第几个 + 随机几位, 14 个字 (以前用 36 个字的 UUID; 一张卡片的 id 要存好几遍, 几千张能省不少地方)
@@ -42,10 +44,11 @@ export function newId() {
 // reading: 阅读的收藏、读到哪 (reading.js), 没读过是 null
 // radio: 广播的收藏、最近听过 (radio.js, v1.79), 没听过是 null
 // chess: 国际象棋下过、复盘过的棋, chess.com 用户名, 讲解的人物, 正在下的棋 (chess.js, v1.82), 没下过是 null
+// satRun: SAT 正在做的那组题, 做到哪、选过什么 (satrun.js, v1.89.1), 没做过是 null
 // settings: { reviewsPerDay 每天最多复习几张, retention 想记住的把握 (0.70–0.97), at 改的时间 (同步时听后改的),
 //   fsrs: 按自己的记录优化过的参数 { w: [21 个数], at 哪天优化的, items 用了几道题, logLoss / rmse: [默认参数的, 这套的] }, 没优化过是 null }
 function emptyData() {
-  return { version: 1, sets: [], folders: [], qsets: [], mistakes: [], activity: {}, deleted: {}, revlog: {}, undone: {}, settings: defaultSettings(), pet: null, arcade: null, reading: null, radio: null, chess: null };
+  return { version: 1, sets: [], folders: [], qsets: [], mistakes: [], activity: {}, deleted: {}, revlog: {}, undone: {}, settings: defaultSettings(), pet: null, arcade: null, reading: null, radio: null, chess: null, satRun: null };
 }
 
 const defaultSettings = () => ({ reviewsPerDay: DEFAULT_REVIEW_CAP, retention: DEFAULT_RETENTION, at: 0, fsrs: null });
@@ -326,6 +329,7 @@ export function cleanData(raw) {
   data.reading = cleanReading(raw?.reading);
   data.radio = cleanRadio(raw?.radio);
   data.chess = cleanChess(raw?.chess);
+  data.satRun = cleanSatRun(raw?.satRun);
   const seen = new Set();
   if (raw && Array.isArray(raw.mistakes)) {
     for (const m of raw.mistakes) {
@@ -706,6 +710,22 @@ export class Store {
   recordSatAnswer(now = Date.now()) {
     this.touchActivity(now);
     this.save();
+  }
+
+  // SAT 正在做的那组题 (satrun.js, v1.89.1): 删了的题去掉; 没有 (或者题都删了) 是 null
+  satRun() {
+    if (!this.data.satRun) return null;
+    const have = new Set(this.data.mistakes.filter((m) => m.sat).map((m) => m.id));
+    const run = cleanRun(this.data.satRun, (id) => have.has(id));
+    return run.ids.length ? run : null;
+  }
+
+  // 存正在做的那组题 (换题、答题时; 一会儿再存), 记下改的时间 (同步时听后改的); fresh: 换成新的一组 (起个新编号)
+  setSatRun(run, { fresh = false, now = Date.now() } = {}) {
+    const t = Math.max(now, (this.data.satRun?.t ?? 0) + 1);
+    this.data.satRun = cleanSatRun({ ...run, rid: fresh || !run.rid ? newId() : run.rid, t });
+    this.saveSoon();
+    return this.data.satRun;
   }
 
   // 导入 SAT 题 (都是写完整了的): 一起存, 存不下就全不要 (抛错)。已经有的 (id 一样 = 同一个 Question ID) 跳过。返回加了几道
@@ -1429,6 +1449,7 @@ export class Store {
     this.data.reading = mergeReading(this.data.reading, incoming.reading);
     this.data.radio = mergeRadio(this.data.radio, incoming.radio);
     this.data.chess = mergeChess(this.data.chess, incoming.chess);
+    this.data.satRun = mergeSatRun(this.data.satRun, incoming.satRun);
     this.applyParameters({ recompute: true });
     for (const q of incoming.qsets) {
       const i = this.data.qsets.findIndex((x) => x.id === q.id);

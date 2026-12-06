@@ -5,7 +5,8 @@
 //   #/sat/q/<题>    一道题 (官方是点编号弹出来的那个): 考试、科目、分类、技能、难度一行; 左边题目, 右边答案 (点了出对错);
 //                   「显示正确答案和解析」; 上一道、下一道 (表里的次序)
 //   #/sat/import    导入: 复制提示词, 跟题库导出的 PDF 一起发给 AI; 粘贴 AI 的回复; 同一个 Question ID 的不再加
-// 用户说不要遗忘曲线: 不排复习、不记对错 (这次打开网页里做过的记在 answered, 关了就没了)
+// 用户说不要遗忘曲线: 不排复习、不记对错 (做的这一组里选过什么记着, 只为了「继续做题」, 见 satrun.js)
+// v1.89.1 (用户要的): 没刷完就退出, 下次 SAT 页上面点「继续做题（还剩 N 道）」接着做; 关了网页、App 也还在, 跟着同步
 
 import { h, fill, toast, menuButton, icon, openDialog, dialogOpen } from '../dom.js';
 import { rich, cardImage } from '../cardview.js';
@@ -13,11 +14,11 @@ import { putMedia, shrinkImage } from '../media.js';
 import { LETTERS, MAX_IMAGES, checkMistake } from '../mistakes.js';
 import { ImportError } from '../mistakeimport.js';
 import { TESTS, DIFFS, satPrompt, parseSatImport, satPick, satSort, catalog, domainsOf, skillName, domainName } from '../sat.js';
+import { runLeft, resumeAt } from '../satrun.js';
 import { promptControls } from './aiprompt.js';
 import { sound } from './match.js';
 
 const PICK_KEY = 'wengu:sat-pick'; // 这台设备上选的, 见 loadSatPick
-const RUN_KEY = 'wengu:sat-run'; // 正在做的这组题的 id (上一道、下一道照这个走; 关了网页就没了)
 const SIZES = [10, 30, 50];
 const SORTS = ['diff', 'domain', 'skill'];
 
@@ -51,24 +52,6 @@ function saveSatPick(p) {
   }
 }
 
-function loadRun() {
-  try {
-    const v = JSON.parse(sessionStorage.getItem(RUN_KEY) ?? '[]');
-    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveRun(ids) {
-  try {
-    sessionStorage.setItem(RUN_KEY, JSON.stringify(ids));
-  } catch {
-    // 记不住: 只能做点开的那一道
-  }
-}
-
-const answered = new Map(); // 这次做过的: 题 id → { given, correct }
 let showAnswers = false; // 「显示正确答案和解析」勾着没有 (换题也留着, 跟官方一样)
 
 const qHref = (id) => `#/sat/q/${encodeURIComponent(id)}`;
@@ -93,6 +76,8 @@ function checkRow(label, checked, onChange, extra = null) {
 // 页面上面: SAT、导入题目、更多 (删除全部题目)
 function satTop({ store, go }) {
   const has = store.satQuestions().length > 0;
+  const run = store.satRun(); // 正在做的那组题 (上一道、下一道照这个走), 没有是 null
+  const resume = run && resumeAt(run);
   const more = menuButton(
     [
       {
@@ -110,7 +95,7 @@ function satTop({ store, go }) {
     ],
     { label: '更多' },
   );
-  return [h('a', { class: 'back', href: '#/' }, '← 首页'), h('div', { class: 'page-head' }, h('h1', {}, 'SAT'), h('div', { class: 'row' }, h('a', { class: `btn${has ? '' : ' primary'}`, href: '#/sat/import' }, icon('import', 18), '导入题目'), has ? more : null))];
+  return [h('a', { class: 'back', href: '#/' }, '← 首页'), h('div', { class: 'page-head' }, h('h1', {}, 'SAT'), h('div', { class: 'row' }, resume ? h('a', { class: 'btn primary sat-resume', href: qHref(resume) }, `继续做题（还剩 ${runLeft(run)} 道）`) : null, h('a', { class: `btn${has ? '' : ' primary'}`, href: '#/sat/import' }, icon('import', 18), '导入题目'), has ? more : null))];
 }
 
 const stepTitle = (n, text) => h('h2', { class: 'sat-step' }, h('span', {}, `第 ${n} 步：`), text);
@@ -268,11 +253,18 @@ export function renderSatResults(ctx) {
       'skills',
     );
 
+  // 开始刷题: 换成新的一组 (上一组没做完的不要了)
   function start(list) {
     if (!list.length) return;
-    saveRun(list.map((m) => m.id));
-    answered.clear();
+    store.setSatRun({ ids: list.map((m) => m.id), at: list[0].id, answers: {} }, { fresh: true });
     go(qHref(list[0].id));
+  }
+  // 点编号: 表里的题从这道开始做; 这一组里已经做过的照留着 (题一样、次序一样就还算同一组)
+  function openFrom(ids, id) {
+    const old = store.satRun();
+    const same = old?.ids.join('\n') === ids.join('\n');
+    const answers = old ? Object.fromEntries(ids.filter((x) => old.answers[x]).map((x) => [x, old.answers[x]])) : {};
+    store.setSatRun({ rid: same ? old.rid : '', ids, at: id, answers }, { fresh: !same });
   }
 
   function draw() {
@@ -321,7 +313,7 @@ export function renderSatResults(ctx) {
                 'tr',
                 { class: sel.has(m.id) ? 'on' : null },
                 h('td', { class: 'sat-col-check' }, box),
-                h('td', {}, h('a', { class: 'sat-id', href: qHref(m.id), onclick: () => saveRun(shown.map((x) => x.id)) }, m.sat.id || '（没有编号）')),
+                h('td', {}, h('a', { class: 'sat-id', href: qHref(m.id), onclick: () => openFrom(shown.map((x) => x.id), m.id) }, m.sat.id || '（没有编号）')),
                 h('td', {}, diffCell(m.sat.diff)),
                 h('td', {}, domainName(m.sat) || '—'),
                 h('td', {}, skillName(m.sat)),
@@ -383,15 +375,19 @@ export function renderSatResults(ctx) {
 export function renderSatQuestion({ store, go }, id) {
   const m = store.getMistake(id);
   if (!m?.sat) return { title: 'SAT', el: h('section', { class: 'sat-page' }, h('div', { class: 'summary' }, h('h1', {}, '题目不存在'), h('div', { class: 'row center' }, h('a', { class: 'btn primary', href: '#/sat' }, '返回 SAT')))) };
-  let run = loadRun().filter((x) => store.getMistake(x)?.sat);
-  if (!run.includes(id)) {
-    run = [id];
-    saveRun(run);
+  // 不在这一组里的 (从搜索点「做这道」): 只做这一道, 不存, 免得把没做完的那组冲掉
+  let run = store.satRun();
+  const alone = !run?.ids.includes(id);
+  if (alone) run = { rid: '', ids: [id], at: id, answers: {} };
+  const keep = () => alone || store.setSatRun(run);
+  if (run.at !== id) {
+    run.at = id;
+    keep();
   }
-  const i = run.indexOf(id);
+  const i = run.ids.indexOf(id);
   const pick = loadSatPick();
   const back = pick.test && pick.domains.length ? '#/sat/results' : '#/sat';
-  const step = (j) => j >= 0 && j < run.length && location.replace(qHref(run[j])); // 换题不多记一页历史: 返回键回题目表
+  const step = (j) => j >= 0 && j < run.ids.length && location.replace(qHref(run.ids[j])); // 换题不多记一页历史: 返回键回题目表
   const root = h('section', { class: 'sat-page sat-q' });
 
   // 题目的图片: 点一下放大看
@@ -405,9 +401,10 @@ export function renderSatQuestion({ store, go }, id) {
       : null;
 
   function answer(given) {
-    if (answered.has(id) || showAnswers) return;
+    if (run.answers[id] || showAnswers) return;
     const correct = checkMistake(m, given);
-    answered.set(id, { given, correct });
+    run.answers[id] = { given, correct };
+    keep();
     store.recordSatAnswer();
     sound(correct ? 'right' : 'wrong');
     draw(true);
@@ -416,16 +413,18 @@ export function renderSatQuestion({ store, go }, id) {
   function remove() {
     if (!confirm('删除这道题？删除后无法恢复。')) return;
     store.deleteMistakes([id]);
-    answered.delete(id);
-    saveRun(run.filter((x) => x !== id));
+    const next = run.ids[i + 1] ?? run.ids[i - 1];
+    delete run.answers[id];
+    run.ids = run.ids.filter((x) => x !== id);
+    run.at = next ?? null;
+    keep();
     toast('已删除');
-    const next = run[i + 1] ?? run[i - 1];
     if (next) location.replace(qHref(next));
     else go(back);
   }
 
   function draw(justAnswered = false) {
-    const done = answered.get(id);
+    const done = run.answers[id];
     const reveal = Boolean(done) || showAnswers;
 
     let answerArea;
@@ -494,7 +493,7 @@ export function renderSatQuestion({ store, go }, id) {
       h(
         'div',
         { class: 'sat-sheet' },
-        h('div', { class: 'sat-q-head' }, h('h1', {}, `Question ID: ${m.sat.id || '—'}`), h('div', { class: 'row' }, run.length > 1 ? h('span', { class: 'muted' }, `${i + 1} / ${run.length}`) : null, tools, h('a', { class: 'icon-btn', href: back, 'aria-label': '关闭', title: '关闭' }, icon('x', 20)))),
+        h('div', { class: 'sat-q-head' }, h('h1', {}, `Question ID: ${m.sat.id || '—'}`), h('div', { class: 'row' }, run.ids.length > 1 ? h('span', { class: 'muted' }, `${i + 1} / ${run.ids.length}`) : null, tools, h('a', { class: 'icon-btn', href: back, 'aria-label': '关闭', title: '关闭' }, icon('x', 20)))),
         h(
           'dl',
           { class: 'sat-meta' },
@@ -519,7 +518,7 @@ export function renderSatQuestion({ store, go }, id) {
           { class: 'sat-q-foot' },
           h('button', { class: 'btn', type: 'button', disabled: i <= 0, onclick: () => step(i - 1) }, '上一道'),
           h('label', { class: 'sat-check sat-show' }, showBox, h('span', {}, '显示正确答案和解析')),
-          h('button', { class: `btn${done ? ' primary' : ''}`, type: 'button', disabled: i >= run.length - 1, onclick: () => step(i + 1) }, '下一道'),
+          h('button', { class: `btn${done ? ' primary' : ''}`, type: 'button', disabled: i >= run.ids.length - 1, onclick: () => step(i + 1) }, '下一道'),
         ),
       ),
     );
@@ -531,7 +530,7 @@ export function renderSatQuestion({ store, go }, id) {
     if (!root.isConnected || dialogOpen() || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input[type="text"], textarea, select')) return;
     const letter = e.key.length === 1 ? LETTERS.indexOf(e.key.toUpperCase()) : -1;
     const j = /^[1-6]$/.test(e.key) ? Number(e.key) - 1 : letter;
-    if (m.type === 'choice' && j >= 0 && j < m.options.length && !answered.has(id) && !showAnswers) {
+    if (m.type === 'choice' && j >= 0 && j < m.options.length && !run.answers[id] && !showAnswers) {
       e.preventDefault();
       answer(j);
     } else if (e.key === 'ArrowRight' || (e.key === 'Enter' && !e.target.closest?.('button, a, label'))) {

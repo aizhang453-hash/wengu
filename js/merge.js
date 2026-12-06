@@ -21,6 +21,7 @@ import { cleanArcade, mergeArcade } from './arcade.js';
 import { cleanReading, mergeReading } from './reading.js';
 import { cleanRadio, mergeRadio } from './radio.js';
 import { cleanChess, mergeChess } from './chessdata.js';
+import { cleanSatRun, mergeSatRun } from './satrun.js';
 
 const LOWER_IS_BETTER = new Set(['match']);
 
@@ -149,5 +150,6 @@ export function mergeData(local, remote) {
     reading: mergeReading(cleanReading(local.reading), cleanReading(remote.reading)),
     radio: mergeRadio(cleanRadio(local.radio), cleanRadio(remote.radio)),
     chess: mergeChess(cleanChess(local.chess), cleanChess(remote.chess)),
+    satRun: mergeSatRun(cleanSatRun(local.satRun), cleanSatRun(remote.satRun)),
   };
 }

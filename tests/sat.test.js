@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newMistake, cleanMistake, cleanQid, mergeMistake, firstReview, SAT_QSET } from '../js/mistakes.js';
 import { parseSatImport, satPrompt, findSkill, findDomain, skillName, catalog, domainsOf, satPick, satSort, skillKey, domainKey, SAT_PREFIX } from '../js/sat.js';
+import { cleanRun, cleanSatRun, mergeSatRun, runLeft, resumeAt } from '../js/satrun.js';
 import { Store, cleanData, DATA_VER } from '../js/store.js';
 import { mergeData } from '../js/merge.js';
 import { reviewScope } from '../js/views/mistakereview.js';
@@ -141,6 +142,7 @@ test('存档: sat 存得住、读得回; SAT 题都放进 SAT 题目集; 不是 
   const back = new Store(storage);
   assert.deepEqual(back.getMistake('sat_0a1b2c3d').sat, m.sat);
   assert.ok(DATA_VER >= 3, '题多了 sat, 存档版本要加一');
+  assert.ok(DATA_VER >= 4, '多了 satRun (v1.89.1), 存档版本要加一');
 });
 
 test('题目集页不列 SAT 的: allQsets 没有 SAT 题目集, qsetMistakes 没有 SAT 题; 重做错题也不带 SAT 的', () => {
@@ -251,4 +253,76 @@ test('题目表: 科目和勾的分类里的; 难度、技能没勾就不筛; �
   assert.deepEqual(ids(rw, { key: 'domain', dir: 1 }), ['aaaa0002', 'aaaa0001', 'aaaa0003', 'aaaa0004'], '官方的次序: 技巧和结构在标准英语规范前面');
   assert.deepEqual(ids(rw, { key: 'skill', dir: 1 }), ['aaaa0002', 'aaaa0001', 'aaaa0003', 'aaaa0004']);
   assert.deepEqual(ids(rw, { key: 'oops', dir: 1 }), ['aaaa0001', 'aaaa0002', 'aaaa0003', 'aaaa0004']);
+});
+
+test('继续做题 (v1.89.1): 一组题记着做到哪、选过什么; 删了的题去掉; 从停的那道接着做, 做过的跳过, 后面做完了回头找跳过的', () => {
+  const ids = ['q1', 'q2', 'q3', 'q4'];
+  const run = cleanRun({ ids: [...ids, 'q2', 7, 'gone'], at: 'q2', answers: { q1: { given: 0, correct: true }, q2: { given: '3/4', correct: false }, q3: { given: null }, gone: { given: 1, correct: true } } }, (id) => id !== 'gone');
+  assert.deepEqual(run.ids, ids); // 重复的、不是字的、删了的去掉
+  assert.deepEqual(run.answers, { q1: { given: 0, correct: true }, q2: { given: '3/4', correct: false } });
+  assert.equal(runLeft(run), 2);
+  assert.equal(resumeAt(run), 'q3'); // 停在 q2, 做过了: 往后找
+  assert.equal(resumeAt({ ...run, at: 'q4' }), 'q4');
+  assert.equal(resumeAt({ ...run, at: 'q4', answers: { ...run.answers, q4: { given: 1, correct: true } } }), 'q3'); // 后面做完了, 回头找跳过的
+  const done = { ...run, answers: Object.fromEntries(ids.map((id) => [id, { given: 0, correct: true }])) };
+  assert.equal(runLeft(done), 0);
+  assert.equal(resumeAt(done), null); // 都做完了: 不出「继续做题」
+  // 停的那道不在了: 从第一道算
+  assert.equal(cleanRun({ ids, at: 'gone', answers: {} }).at, 'q1');
+  // 坏了的、没有的
+  assert.deepEqual(cleanRun(null), { rid: '', ids: [], at: null, answers: {}, t: 0 });
+  assert.equal(cleanSatRun({ ids: [] }), null);
+  assert.equal(cleanSatRun('坏了'), null);
+  assert.equal(resumeAt(cleanRun('坏了')), null);
+});
+
+test('继续做题跟着同步: 同一组两台设备各做了几道, 合起来都在; 另一台换了一组, 听后换的; 旧版本没有 satRun 的不冲掉', () => {
+  const ids = ['sat_aaaa1111', 'sat_bbbb2222', 'sat_cccc3333'];
+  const ipad = { rid: 'r1', ids, at: 'sat_aaaa1111', answers: { sat_aaaa1111: { given: 0, correct: true } }, t: NOW };
+  const phone = { rid: 'r1', ids, at: 'sat_bbbb2222', answers: { sat_bbbb2222: { given: 2, correct: false } }, t: NOW + 10 };
+  const m = mergeSatRun(ipad, phone);
+  assert.deepEqual(Object.keys(m.answers).sort(), ['sat_aaaa1111', 'sat_bbbb2222']);
+  assert.equal(m.at, 'sat_bbbb2222', '停在哪道听后改的');
+  assert.deepEqual(mergeSatRun(phone, ipad), m, '两边换过来合也一样');
+  // 另一台点了「开始刷题」换了一组: 听后换的
+  const other = { rid: 'r2', ids: ['sat_cccc3333'], at: 'sat_cccc3333', answers: {}, t: NOW + 20 };
+  assert.equal(mergeSatRun(m, other).rid, 'r2');
+  assert.equal(mergeSatRun(other, m).rid, 'r2');
+  assert.equal(mergeSatRun(null, ipad), ipad);
+  assert.equal(mergeSatRun(ipad, null), ipad);
+  // 整份存档合: 旧版本 (v1.89 以前) 同步来的没有 satRun, 照留着
+  const local = cleanData({ version: 1, sets: [], satRun: ipad });
+  assert.deepEqual(cleanData(mergeData(local, cleanData({ version: 1, sets: [] }))).satRun, ipad);
+  assert.deepEqual(cleanData(mergeData(cleanData({ version: 1, sets: [] }), local)).satRun, ipad);
+  assert.equal(cleanData(mergeData(local, cleanData({ version: 1, sets: [], satRun: phone }))).satRun.at, 'sat_bbbb2222');
+});
+
+test('继续做题存在存档里: 开始一组起新编号, 关了再开还在; 删了的题拿出来时去掉, 题都删了就没有', () => {
+  const storage = memoryStorage();
+  const store = new Store(storage);
+  store.addSatQuestions(parseSatImport(reply([rwQ('aaaa1111'), rwQ('bbbb2222'), rwQ('cccc3333')])).map((x) => x.mistake), NOW);
+  assert.equal(store.satRun(), null);
+  const ids = ['sat_aaaa1111', 'sat_bbbb2222', 'sat_cccc3333'];
+  const first = store.setSatRun({ ids, at: ids[0], answers: {} }, { fresh: true, now: NOW });
+  assert.ok(first.rid);
+  const run = store.satRun();
+  run.answers[ids[0]] = { given: 0, correct: true };
+  run.at = ids[1];
+  store.setSatRun(run, { now: NOW + 5 });
+  store.flush();
+  const back = new Store(storage);
+  assert.equal(back.satRun().rid, first.rid, '同一组, 编号不变');
+  assert.equal(back.satRun().at, ids[1]);
+  assert.equal(runLeft(back.satRun()), 2);
+  assert.ok(back.satRun().t >= NOW + 5);
+  assert.equal(JSON.parse(storage.getItem('wengu:v1')).satRun.ids.length, 3);
+  // 再开始一组: 新编号
+  assert.notEqual(back.setSatRun({ ids: [ids[2]], at: ids[2], answers: {} }, { fresh: true, now: NOW + 9 }).rid, first.rid);
+  // 删了的题去掉
+  back.setSatRun({ ids, at: ids[1], answers: {} }, { fresh: true, now: NOW + 10 });
+  back.deleteMistakes([ids[1]]);
+  assert.deepEqual(back.satRun().ids, [ids[0], ids[2]]);
+  assert.equal(back.satRun().at, ids[0]);
+  back.deleteMistakes([ids[0], ids[2]]);
+  assert.equal(back.satRun(), null);
 });

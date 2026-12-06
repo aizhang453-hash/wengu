@@ -246,3 +246,4 @@ export function satSort(list, sort = null) {
     .sort(([a, i], [b, j]) => (val(a) - val(b)) * (sort.dir < 0 ? -1 : 1) || i - j)
     .map(([m]) => m);
 }
+
