@@ -31,7 +31,7 @@
 | **国际象棋** | 跟电脑下（8 个对手，每人一个分，从 250 到最强，会说话）；跟教练下（5 个教练，边下边教，走错了能收回）；复盘：每一步标出好坏（妙着、好棋、开局谱、最佳……失误、大错）、准确率、棋局等级、开局 / 战术 / 战略 / 残局、局势曲线，教练按自己的性格一步一步讲还会念出来，「下一页」「解析」，15 个技巧；棋从 chess.com 拿（填用户名）或粘贴棋谱；引擎是干鳕鱼（Stockfish 19） |
 | **广播** | 全世界的网络电台：搜（台名、种类、城市、国家）、正在播放的大面板、睡觉定时、收藏（同步）、附近的台、热门；换页面接着响 |
 | **邸报** | 新闻（以前叫「新闻」），分中文、English：上面是快讯（24 小时内各家的标题），下面是报道（美国之音、自由亚洲电台、卫报、NASA、Radio Free Asia、KFF Health News、Global Voices，在温故里读全文、可以朗读）；报纸那样的天气栏；每日猜词；每 15 分钟自动更新，断网也能看上次的 |
-| **金融经济** | 金价（美元/盎司、元/克）、汇率（八种外币换人民币，跟前一天比涨跌）、财经新闻（中文、English，标题点了去原网站）；跟邸报一起自动更新 |
+| **财经** | 金价（美元/盎司、元/克）、汇率（八种外币换人民币，跟前一天比涨跌）、财经新闻（中文、English，标题点了去原网站）；跟邸报一起自动更新 |
 | **导入与导出** | Quizlet（粘贴或书签）、Excel、CSV、Anki 卡组（含复习进度）、拍照生成卡片；导出 Excel、CSV、Anki，打印，分享链接 |
 | **统计** | 复习预测、学习记录、记忆率、卡片状态、学习时段分析 |
 | **同步与备份** | 通过个人 GitHub 私有仓库在多设备间同步；备份文件导出与恢复 |
@@ -41,7 +41,7 @@
 
 ### 导航
 
-- 左上角 ☰：今日、题目集、SAT、书斋、邸报、金融经济、广播、统计；「更多」中为学习游戏、游戏厅、温温；底部为设置。
+- 左上角 ☰：今日、题目集、SAT、书斋、邸报、财经、广播、统计；「更多」中为学习游戏、游戏厅、温温；底部为设置。
 - 右上角「新建」：新建卡片集、导入卡片、新建题目集、记录错题、拍照录入错题、新建文件夹。
 
 ### 卡片集
@@ -107,9 +107,9 @@
 - GitHub 的定时靠不住，所以每次拿完新闻自己排下一次（「接力」：先在仓库 Settings › Environments 的 `news-wait` 环境里等 14 分钟）。要停就在 Actions › 新闻 里 Disable workflow；接力断了，手动 Run workflow 一次就又接上。新闻一个小时没更新时，邸报最上面会提醒网站的主人（同步设置用的是放网站的那个 GitHub 账号的设备才看得到），点提醒里的链接直接到那一页。
 - 卫报的 API 要密钥：在卫报开放平台免费申请，放进仓库 Settings › Secrets and variables › Actions，名字是 `GUARDIAN_API_KEY`。没有密钥就不拿卫报，别的照常。
 
-### 金融经济
+### 财经
 
-- 在左上角 ☰ 的「金融经济」。上面是金价和汇率，下面是财经新闻，分「中文」「English」两页。
+- 在左上角 ☰ 的「财经」。上面是金价和汇率，下面是财经新闻，分「中文」「English」两页。
 - 金价是国际现货金价，来自 [gold-api.com](https://gold-api.com/)（不用注册），开着页面每分钟更新一次。汇率是欧洲央行每个工作日公布的参考汇率（经 [Frankfurter](https://frankfurter.dev/) 拿），跟前一天比涨跌，涨红跌绿。断网时显示上次拿到的。
 - 财经新闻只有标题和链接，点了去原网站：中文是中新网、香港电台、中央社、德国之声的财经新闻；English 是 CNBC、NPR、CBS MoneyWatch、DW、France 24 和美联储的货币政策新闻。跟邸报一起由 `tools/news.mjs` 每 15 分钟拿一次（放在 `latest.json` 的 `fin` 里），留三天（美联储留一个星期）。
 
@@ -216,7 +216,7 @@ node tools/news.mjs   # 拿新闻，写成 news/（自己电脑上的新闻页�
   - `js/chess.js` 国际象棋：打分、每一步的好坏、准确率（规则用 `js/vendor/chess.js`：chess.js，BSD-2-Clause）；`js/chessdata.js` 分数、存的棋局怎么清理和合并；`js/chessengine.js` 干鳕鱼引擎（`js/vendor/stockfish/`：Stockfish 19，GPL-3.0）；`js/chesscom.js` 从 chess.com 拿棋和分数；`js/chesscoach.js` 讲解的话（跟教练下时）；`js/chessvoice.js` 复盘时每个教练的说法；`js/chessbook.js` 开局谱（`js/chessbook-data.js` 由 `tools/chess-book.mjs` 生成）；`js/chessskills.js` 技巧；`js/chessexplorer.js` 开局浏览器（资料在 `js/explorer/`）；`js/chesspeople.js` 对手和教练（性格、说的话）；`js/chessbot.js` 对手按分数怎么走（校准过的参数、爱好、开局）；`js/views/chess.js` 页面，`js/views/chessboard.js` 棋盘，`js/views/chessface.js` 人物头像，`js/views/chessicons.js` 好坏和技巧的图标；`img/chess/` 棋子图
   - `js/radio.js` 广播：Radio Browser 搜电台、热门、收藏；`js/views/radio.js` 广播页，`js/views/radiobar.js` 底下的播放条（换页面接着响）
   - `js/weather.js` 邸报的天气（Open-Meteo）；`js/wordle.js` 每日猜词的规则，`js/words.js` 词表（`tools/words.mjs` 从 SCOWL 生成）
-  - `js/finance.js` 金融经济：汇率（Frankfurter）、金价（gold-api.com）、财经新闻（`latest.json` 的 `fin`）；`js/views/finance.js` 页面
+  - `js/finance.js` 财经：汇率（Frankfurter）、金价（gold-api.com）、财经新闻（`latest.json` 的 `fin`）；`js/views/finance.js` 页面
   - `js/news.js` 邸报（新闻）：从 news 分支拿 `latest.json` 和全文、存在 IndexedDB（卫报的 24 小时后删）、分组；`tools/news.mjs` 从各家的 RSS、央视的新闻列表和卫报的 API 拿新闻（GitHub Actions 每 15 分钟跑一次：`.github/workflows/news.yml`）；`img/` 卫报的「Powered by」标志
   - `js/mistakes.js` 错题与题目集（含旧题目的自动分组）；`js/sat.js` SAT 题库（导入、按 Question ID 去重、官方的分类和技能、题目表的筛选和排序）；`js/mistakeimport.js` 错题的 AI 识别；`js/cardimport.js` 卡片的 AI 识别；`js/aitext.js` 从 AI 回复中提取 JSON、转换 LaTeX；`js/quiz.js` 旧题目集转换
   - `js/parse.js` 粘贴文本；`js/cardfile.js` 文件导入导出（`js/xlsx.js`、`js/csv.js`、`js/anki.js`、`js/zip.js`、`js/sqlite.js`、`js/vendor/fzstd.js`：MIT）

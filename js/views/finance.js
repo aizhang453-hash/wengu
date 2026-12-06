@@ -1,7 +1,8 @@
-// 金融经济 (v1.89, 用户 2026-12-05 要的): #/finance 中文新闻、#/finance/en 英文新闻
+// 财经 (v1.89, 用户 2026-12-05 要的): #/finance 中文新闻、#/finance/en 英文新闻
 //   上面金价、汇率两块 (两页一样), 下面财经新闻 (像邸报的快讯: 时间、哪家、标题, 点了去原网站; 按今天、昨天……分开)
 //   数据从哪来见 ../finance.js; 新闻跟邸报同一个文件, 页面架子、快讯的一行也跟邸报共用 (./news.js)
 // 用户要页面简洁: 不写说明, 出处只在块的右上角写个名字
+// v1.89.2: 原来叫「金融经济」(用户随口说的, 我照搬了), 用户说重复, 改叫「财经」(用户选的); 下面那块跟着从「财经新闻」改叫「新闻」
 
 import { h, fill, icon } from '../dom.js';
 import { agoText, byDay, dayLabel, seenIds } from '../news.js';
@@ -63,8 +64,8 @@ function newsBox(data, lang) {
   const seen = seenIds();
   return h(
     'section',
-    { class: 'news-flash fin-news', 'aria-label': '财经新闻' },
-    h('div', { class: 'fin-news-head' }, h('h2', { class: 'news-flash-head' }, '财经新闻'), langTabs(lang, finHref)),
+    { class: 'news-flash fin-news', 'aria-label': '新闻' },
+    h('div', { class: 'fin-news-head' }, h('h2', { class: 'news-flash-head' }, '新闻'), langTabs(lang, finHref)),
     items.length ? h('ul', { class: 'news-live-list news-flash-list fin-news-list' }, byDay(items).map((g) => [h('li', { class: 'fin-day' }, dayLabel(g.day)), g.items.map((x) => liveRow(data, x, seen))])) : h('p', { class: 'muted' }, '还没有财经新闻。'),
   );
 }
@@ -77,7 +78,7 @@ export function renderFinance(ctx, lang = 'zh') {
       h(
         'header',
         { class: 'fin-top' },
-        h('h1', {}, '金融经济'),
+        h('h1', {}, '财经'),
         h(
           'span',
           { class: 'news-head-tools' },
@@ -103,12 +104,12 @@ export function renderFinance(ctx, lang = 'zh') {
       market.el,
       newsBox(data, lang),
     ],
-    { maxAge: NEWS_MAX_AGE, title: '金融经济' },
+    { maxAge: NEWS_MAX_AGE, title: '财经' },
   );
   const timer = setInterval(() => {
     if (!page.box.isConnected) return;
     market.refresh();
     page.refresh();
   }, REFRESH_MS);
-  return { title: '金融经济', el: page.box, cleanup: () => clearInterval(timer) };
+  return { title: '财经', el: page.box, cleanup: () => clearInterval(timer) };
 }

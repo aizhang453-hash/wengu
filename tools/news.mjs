@@ -28,7 +28,7 @@
 //     央视没有正式的 RSS, 用它自己网页拿新闻列表的那个地址 (news_1.jsonp); 央视改了网站可能就拿不到了 (拿不到的那家用上次的, 别的照常)
 //     香港电台、中央社、BBC 中文给的是繁体: 标题用 opencc-js 转成简体 (BBC 的链接也换成简体版 /simp)
 //   人民网 (2025 年 6 月停更)、新华网、澎湃、环球网、光明网、新京报、凤凰网没有能用的 RSS (2026-11 查的)
-//   财经新闻 (v1.89, 「金融经济」页用, 用户 2026-12-05 定的; 跟快讯一样只放标题和链接, 放在 latest.json 的 fin 里, 不混进邸报; 留三天, 美联储留一个星期):
+//   财经新闻 (v1.89, 「财经」页用, 用户 2026-12-05 定的; 跟快讯一样只放标题和链接, 放在 latest.json 的 fin 里, 不混进邸报; 留三天, 美联储留一个星期):
 //     中文: 中新网财经、香港电台财经、中央社产经、德国之声经济
 //     英文: CNBC (财经、商业、经济; 头条里杂七杂八的新闻多, 不要; 只要普通文章: 付费的 Investing Club、购物推荐 Select、栏目首页不要)、NPR (商业、经济)、
 //           CBS MoneyWatch、DW Business、France 24 Business、美联储 (只要货币政策: 议息声明、会议纪要; 全部新闻里大多是批准申请、处罚这些)
@@ -61,7 +61,7 @@ export const RFA_CREDIT = 'Copyright © 1998-2023, RFA. Used with the permission
 
 // 来源: full 能放全文; home 原网站; note 写在文章下面的出处; rss 或 cctv (央视的新闻列表);
 // hant 给的是繁体 ('hk' 香港、'tw' 台湾的写法, 转成简体); link 链接要改一下的; only 只要这样的链接;
-// fin 财经新闻 (金融经济页的, 放在 fin 里, 留三天); keepH 留多少小时 (不写: 照上面 KEEP_H 这些)
+// fin 财经新闻 (财经页的, 放在 fin 里, 留三天); keepH 留多少小时 (不写: 照上面 KEEP_H 这些)
 // 次序就是页面上来源按钮的次序
 export const SOURCES = {
   voa: { name: '美国之音', lang: 'zh', full: true, home: 'https://www.voachinese.com/', rss: ['https://www.voachinese.com/api/zm_yql-vomx-tpeybti'], note: '来源：美国之音（voanews.com）' },

@@ -92,7 +92,7 @@ export function setupMenu({ store, go, syncer, pet = null }) {
         item('#/sat', 'pencil', 'SAT', { match: starts('#/sat') }),
         item('#/read', 'read', '书斋', { match: starts('#/read') }),
         item('#/news', 'news', '邸报', { match: starts('#/news') }),
-        item('#/finance', 'finance', '金融经济', { match: starts('#/finance') }),
+        item('#/finance', 'finance', '财经', { match: starts('#/finance') }),
         item('#/radio', 'radio', '广播', { match: starts('#/radio') }),
         item('#/chess', 'chess', '国际象棋', { match: starts('#/chess') }),
         item('#/stats', 'chart', '统计', { match: starts('#/stats') }),

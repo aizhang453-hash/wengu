@@ -32,7 +32,7 @@ function guardianLogo(href = 'https://www.theguardian.com/') {
   );
 }
 
-// 一页的架子: 先画存着的, 再去拿新的; 拿来的跟画着的不一样才重画 (停在原来的地方)。金融经济页 (v1.89) 也用
+// 一页的架子: 先画存着的, 再去拿新的; 拿来的跟画着的不一样才重画 (停在原来的地方)。财经页 (v1.89) 也用
 export function newsPage(cls, draw, { maxAge, title = '邸报' } = {}) {
   const box = h('section', { class: `news-page ${cls}`, 'aria-live': 'polite' }, h('p', { class: 'muted news-wait' }, '正在拿新闻……'));
   let shown = null; // 画着的是哪一份 (data.at)

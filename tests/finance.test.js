@@ -1,4 +1,4 @@
-// 金融经济 (v1.89): 财经新闻怎么拿、怎么存 (tools/news.mjs), 汇率、金价怎么算 (js/finance.js)
+// 财经 (v1.89): 财经新闻怎么拿、怎么存 (tools/news.mjs), 汇率、金价怎么算 (js/finance.js)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { itemFrom, merge, collect, options, SOURCES } from '../tools/news.mjs';
