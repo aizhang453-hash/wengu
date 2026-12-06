@@ -32,8 +32,8 @@ function guardianLogo(href = 'https://www.theguardian.com/') {
   );
 }
 
-// 一页的架子: 先画存着的, 再去拿新的; 拿来的跟画着的不一样才重画 (停在原来的地方)
-function newsPage(cls, draw, { maxAge } = {}) {
+// 一页的架子: 先画存着的, 再去拿新的; 拿来的跟画着的不一样才重画 (停在原来的地方)。金融经济页 (v1.89) 也用
+export function newsPage(cls, draw, { maxAge, title = '邸报' } = {}) {
   const box = h('section', { class: `news-page ${cls}`, 'aria-live': 'polite' }, h('p', { class: 'muted news-wait' }, '正在拿新闻……'));
   let shown = null; // 画着的是哪一份 (data.at)
   let shownStale = null;
@@ -48,7 +48,7 @@ function newsPage(cls, draw, { maxAge } = {}) {
   const refresh = (force = false) =>
     loadIndex({ force, maxAge }).then((rec) => {
       if (!box.isConnected && shown !== null) return;
-      if (!rec.data) return shown === null && fill(box, offline(() => refresh(true)));
+      if (!rec.data) return shown === null && fill(box, offline(() => refresh(true), title));
       const same = shown === rec.data.at;
       if (!same || rec.stale !== shownStale) paint(rec);
       if (force === true) toast(rec.stale ? '没连上网，还是上次的新闻' : same ? '已经是最新的了' : '新闻更新好了');
@@ -60,8 +60,8 @@ function newsPage(cls, draw, { maxAge } = {}) {
   return { box, refresh };
 }
 
-function offline(retry) {
-  return h('div', { class: 'empty' }, h('h1', {}, '邸报'), h('p', {}, '还没拿到新闻，连上网再试一次。'), h('button', { class: 'btn primary', type: 'button', onclick: retry }, '再试一次'));
+function offline(retry, title) {
+  return h('div', { class: 'empty' }, h('h1', {}, title), h('p', {}, '还没拿到新闻，连上网再试一次。'), h('button', { class: 'btn primary', type: 'button', onclick: retry }, '再试一次'));
 }
 
 // 图: 拿不到 (断网) 就不占地方
@@ -76,7 +76,7 @@ const srcTag = (s) => (s?.tag ? h('span', { class: 'news-src-tag' }, s.tag) : nu
 const meta = (data, x) => h('span', { class: 'news-meta-line' }, h('span', { class: 'news-src' }, srcName(data, x)), srcTag(data.sources[x.src]), x.op ? h('span', { class: 'news-op' }, '评论') : null, ` · ${agoText(x.at)}`);
 
 // 中文 | English
-const langTabs = (lang, href) => h('nav', { class: 'news-langs', 'aria-label': '语言' }, Object.entries(LANGS).map(([k, name]) => h('a', { class: `news-lang${k === lang ? ' on' : ''}`, href: href(k), 'aria-current': k === lang ? 'page' : null }, name)));
+export const langTabs = (lang, href) => h('nav', { class: 'news-langs', 'aria-label': '语言' }, Object.entries(LANGS).map(([k, name]) => h('a', { class: `news-lang${k === lang ? ' on' : ''}`, href: href(k), 'aria-current': k === lang ? 'page' : null }, name)));
 
 // 报头 (v1.81, 像报纸头版): 上面一行 中文 | English、几分钟前更新、刷新; 「邸报」两个大字居中;
 // 下面两条线夹着日期、农历 (节气那天写上节气)、天气
@@ -109,7 +109,7 @@ function masthead(data, rec, refresh, lang, href, weather = null) {
 }
 
 // 自动更新断了 (一个小时没有新的): 只提醒网站的主人, 给去 GitHub 接上的链接
-function brokenNote(data, rec) {
+export function brokenNote(data, rec) {
   const min = rec.stale ? 0 : brokenMinutes(data);
   if (!min || !ownsSite(loadConfig())) return null;
   return h('p', { class: 'news-broken' }, `新闻已经 ${min < 120 ? `${min} 分钟` : `${Math.floor(min / 60)} 小时`}没更新了，自动更新可能断了。`, ext(ACTIONS_URL, '去 GitHub 点「Run workflow」接上'));
@@ -126,7 +126,7 @@ const seenClick = (x) => (e) => {
 // 快讯的一条: 时间、哪家、标题 (在新的网页里打开原网站)
 // v1.81.1: 台名后面灰色小框「外部网站」(用户 v1.75 就要过, 当时没加; 名字用户在 外部网站 / 外部链接 / 原网站 / 站外 里选的)
 const externalTag = (x) => (x.full ? null : h('span', { class: 'news-src-tag' }, '外部网站'));
-function liveRow(data, x, seen) {
+export function liveRow(data, x, seen) {
   return h(
     'li',
     {},

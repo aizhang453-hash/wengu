@@ -28,6 +28,11 @@
 //     央视没有正式的 RSS, 用它自己网页拿新闻列表的那个地址 (news_1.jsonp); 央视改了网站可能就拿不到了 (拿不到的那家用上次的, 别的照常)
 //     香港电台、中央社、BBC 中文给的是繁体: 标题用 opencc-js 转成简体 (BBC 的链接也换成简体版 /simp)
 //   人民网 (2025 年 6 月停更)、新华网、澎湃、环球网、光明网、新京报、凤凰网没有能用的 RSS (2026-11 查的)
+//   财经新闻 (v1.89, 「金融经济」页用, 用户 2026-12-05 定的; 跟快讯一样只放标题和链接, 放在 latest.json 的 fin 里, 不混进邸报; 留三天, 美联储留一个星期):
+//     中文: 中新网财经、香港电台财经、中央社产经、德国之声经济
+//     英文: CNBC (财经、商业、经济; 头条里杂七杂八的新闻多, 不要; 只要普通文章: 付费的 Investing Club、购物推荐 Select、栏目首页不要)、NPR (商业、经济)、
+//           CBS MoneyWatch、DW Business、France 24 Business、美联储 (只要货币政策: 议息声明、会议纪要; 全部新闻里大多是批准申请、处罚这些)
+//     雅虎财经的 RSS 2026-12 拿不到了 (404、429); MarketWatch 文章自动访问回 401、FT 中文网回 403, 不用
 // 快讯只列 24 小时内的, 所以只有标题的留 24 小时; 各家 RSS 一次只给二三十条, 跟上次的合起来。
 //
 // 跑法: node tools/news.mjs            (读上次的 news/, 写新的)
@@ -45,6 +50,7 @@ const UA = process.env.NEWS_UA || 'WenguNews/1.0 (personal study app)';
 export const options = { gap: 800 };
 const KEEP_H = 24; // 只有标题的新闻留多久 (小时; 快讯只列 24 小时内的)
 const KEEP_FULL_H = 7 * 24; // 能读全文的留一个星期 (RFA 一天才两三篇)
+const FIN_KEEP_H = 3 * 24; // 财经新闻留三天 (v1.89: 周末好几家一两天才一条)
 const GUARDIAN_KEEP_H = 24; // 卫报的规定: 最多留 24 小时
 const GUARDIAN_EVERY_MIN = 55; // 卫报多久重新拿一次 (每天 500 次的额度, 每小时一次足够)
 const GUARDIAN_COUNT = 15; // 卫报一次拿几篇 (v1.81: 原来 50 篇, 把别家都挤到后面了)
@@ -54,7 +60,8 @@ const SUMMARY_MAX = 140;
 export const RFA_CREDIT = 'Copyright © 1998-2023, RFA. Used with the permission of Radio Free Asia, 2025 M St. NW, Suite 300, Washington DC 20036.';
 
 // 来源: full 能放全文; home 原网站; note 写在文章下面的出处; rss 或 cctv (央视的新闻列表);
-// hant 给的是繁体 ('hk' 香港、'tw' 台湾的写法, 转成简体); link 链接要改一下的
+// hant 给的是繁体 ('hk' 香港、'tw' 台湾的写法, 转成简体); link 链接要改一下的; only 只要这样的链接;
+// fin 财经新闻 (金融经济页的, 放在 fin 里, 留三天); keepH 留多少小时 (不写: 照上面 KEEP_H 这些)
 // 次序就是页面上来源按钮的次序
 export const SOURCES = {
   voa: { name: '美国之音', lang: 'zh', full: true, home: 'https://www.voachinese.com/', rss: ['https://www.voachinese.com/api/zm_yql-vomx-tpeybti'], note: '来源：美国之音（voanews.com）' },
@@ -79,6 +86,17 @@ export const SOURCES = {
   f24: { name: 'France 24', lang: 'en', full: false, home: 'https://www.france24.com/en/', rss: ['https://www.france24.com/en/rss'] },
   cbs: { name: 'CBS News', lang: 'en', full: false, home: 'https://www.cbsnews.com/', rss: ['https://www.cbsnews.com/latest/rss/main'] },
   abc: { name: 'ABC News', lang: 'en', full: false, home: 'https://abcnews.go.com/', rss: ['https://feeds.abcnews.com/abcnews/topstories'] },
+  // 财经新闻 (v1.89)
+  fcns: { name: '中新网', lang: 'zh', full: false, fin: true, home: 'https://www.chinanews.com.cn/finance/', rss: ['https://www.chinanews.com.cn/rss/finance.xml'] },
+  frthk: { name: '香港电台', lang: 'zh', full: false, fin: true, home: 'https://news.rthk.hk/rthk/ch/', rss: ['https://rthk.hk/rthk/news/rss/c_expressnews_cfinance.xml'], hant: 'hk' },
+  fcna: { name: '中央社', lang: 'zh', full: false, fin: true, home: 'https://www.cna.com.tw/list/afe.aspx', rss: ['https://feeds.feedburner.com/rsscna/finance'], hant: 'tw' },
+  fdwzh: { name: '德国之声', lang: 'zh', full: false, fin: true, home: 'https://www.dw.com/zh/', rss: ['https://rss.dw.com/rdf/rss-chi-eco'] },
+  fcnbc: { name: 'CNBC', lang: 'en', full: false, fin: true, home: 'https://www.cnbc.com/', rss: ['10000664', '10001147', '20910258'].map((id) => `https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=${id}`), only: /^https:\/\/www\.cnbc\.com\/(?:make-it\/)?\d{4}\/\d\d\/\d\d\// },
+  fnpr: { name: 'NPR', lang: 'en', full: false, fin: true, home: 'https://www.npr.org/sections/business/', rss: ['https://feeds.npr.org/1006/rss.xml', 'https://feeds.npr.org/1017/rss.xml'] },
+  fcbs: { name: 'CBS MoneyWatch', lang: 'en', full: false, fin: true, home: 'https://www.cbsnews.com/moneywatch/', rss: ['https://www.cbsnews.com/latest/rss/moneywatch'] },
+  fdwen: { name: 'DW', lang: 'en', full: false, fin: true, home: 'https://www.dw.com/en/business/s-1431', rss: ['https://rss.dw.com/rdf/rss-en-bus'] },
+  ff24: { name: 'France 24', lang: 'en', full: false, fin: true, home: 'https://www.france24.com/en/business-tech/', rss: ['https://www.france24.com/en/business-tech/rss'] },
+  ffed: { name: 'Federal Reserve', lang: 'en', full: false, fin: true, home: 'https://www.federalreserve.gov/newsevents/pressreleases.htm', rss: ['https://www.federalreserve.gov/feeds/press_monetary.xml'], keepH: 7 * 24 },
 };
 
 // 评论文章 (v1.81, 用户要的「分清新闻和评论」, 页面上标「评论」): 网址在评论版 (卫报 commentisfree、Al Jazeera opinions、RFA pinglun……)、
@@ -376,6 +394,7 @@ export function itemFrom(src, r, hans = null) {
   const s = SOURCES[src];
   const u = s.link ? s.link(r.link) : r.link;
   if (!s.full && isVideo(u, r.title)) return null;
+  if (s.only && !s.only.test(u)) return null;
   const op = isOpinion(u, r.title, r.cats) ? { op: true } : {};
   if (!s.full) return { id: idOf(src, u), src, lang: s.lang, t: s.hant && hans ? hans[s.hant](r.title) : r.title, u, at: r.at, ...op };
   const summary = cut(plain(r.desc), SUMMARY_MAX);
@@ -654,6 +673,8 @@ export async function wikiDays(prevDays, hans, now, log) {
   return days;
 }
 
+const keepHours = (s) => s.keepH ?? (s.fin ? FIN_KEEP_H : s.full ? KEEP_FULL_H : KEEP_H);
+
 // 跟上次的合起来: 这次拿到的为准, 上次有、这次 RSS 里已经挤掉的留着 (还在时限内的); 卫报只用这次的 (或者还没到一小时, 用上次的)
 export function merge({ prev = [], fresh = [], now = Date.now() }) {
   const byId = new Map();
@@ -661,7 +682,8 @@ export function merge({ prev = [], fresh = [], now = Date.now() }) {
   for (const x of fresh) byId.set(x.id, x);
   return [...byId.values()]
     .filter((x) => SOURCES[x.src] && (SOURCES[x.src].full || !isVideo(x.u, x.t))) // 不要了的来源、视频页 (上次存着的) 去掉
-    .filter((x) => now - Date.parse(x.at) < (SOURCES[x.src]?.full ? KEEP_FULL_H : KEEP_H) * 3600000 && Date.parse(x.at) <= now + 3600000)
+    .filter((x) => !SOURCES[x.src].only || SOURCES[x.src].only.test(x.u))
+    .filter((x) => now - Date.parse(x.at) < keepHours(SOURCES[x.src]) * 3600000 && Date.parse(x.at) <= now + 3600000)
     .filter((x) => x.src !== 'guardian' || now - Date.parse(x.got) < GUARDIAN_KEEP_H * 3600000)
     .sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -683,7 +705,7 @@ export async function collect({ prev = null, prevArticles = {}, now = Date.now()
     }
   }
   // 上次的: 这次 RSS 里已经挤掉的、这次拿不到的那家的, 还在时限内的都留着 (合起来时这次拿到的为准)
-  let prevItems = (prev?.items ?? []).filter((x) => x.src !== 'guardian');
+  let prevItems = (prev?.items ?? []).filter((x) => x.src !== 'guardian' && !SOURCES[x.src]?.fin);
   // 卫报: 没到一小时用上次的, 不然整批重新拿 (没有密钥就不放)
   let guardianAt = prev?.guardianAt ?? null;
   const prevGuardian = (prev?.items ?? []).filter((x) => x.src === 'guardian');
@@ -706,7 +728,10 @@ export async function collect({ prev = null, prevArticles = {}, now = Date.now()
     }
   }
   if (failed.length) log(`这次拿不到: ${failed.join('、')}`);
-  const items = merge({ prev: prevItems, fresh, now });
+  const isFin = (x) => Boolean(SOURCES[x.src]?.fin);
+  const items = merge({ prev: prevItems, fresh: fresh.filter((x) => !isFin(x)), now });
+  // 财经新闻 (v1.89): 单独放在 fin 里 (旧网页不认这个, 不会混进邸报)
+  const fin = merge({ prev: (prev?.fin ?? []).filter(isFin), fresh: fresh.filter(isFin), now });
   // 全文: 这次拿到的, 加上还在列表里、上次有的
   const outArticles = {};
   for (const x of items) {
@@ -718,7 +743,7 @@ export async function collect({ prev = null, prevArticles = {}, now = Date.now()
   if (!items.length) throw new Error('一条新闻都没拿到');
   const days = await wikiDays(prev?.days, hans, now, log);
   const sources = Object.fromEntries(Object.entries(SOURCES).map(([k, s]) => [k, { name: s.name, lang: s.lang, full: s.full, home: s.home, ...(s.note ? { note: s.note } : {}), ...(s.tag ? { tag: s.tag } : {}) }]));
-  return { index: { v: 2, sources, guardianAt, items, days }, articles: outArticles };
+  return { index: { v: 2, sources, guardianAt, items, fin, days }, articles: outArticles };
 }
 
 // ---------- 读上次的、写这次的 ----------
@@ -758,7 +783,7 @@ async function main() {
   const { index, articles } = await collect({ prev, prevArticles });
   const out = { ...index, at: prev && sameIndex(prev, index) ? prev.at : new Date().toISOString() };
   const counts = Object.keys(SOURCES)
-    .map((k) => `${SOURCES[k].name} ${out.items.filter((x) => x.src === k).length}`)
+    .map((k) => `${SOURCES[k].fin ? '财经 ' : ''}${SOURCES[k].name} ${(SOURCES[k].fin ? out.fin : out.items).filter((x) => x.src === k).length}`)
     .join('、');
   if (dry) {
     console.log(JSON.stringify(out, null, 1).slice(0, 4000));

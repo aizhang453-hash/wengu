@@ -200,6 +200,7 @@ const ICONS = {
   book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
   bookmark: '<path d="M6 3h12v18l-6-4.5L6 21z"/>',
   read: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+  finance: '<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-6"/><path d="M15 8h5v5"/>',
   news: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h5v4H7z"/><path d="M15 8h2M15 12h2M7 16h10"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   import: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
