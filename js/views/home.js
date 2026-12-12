@@ -10,7 +10,7 @@ import { FOLDER_PREFIX, COLLAPSED_KEY } from '../store.js';
 import { loadConfig, expiryInfo, expiryUnknown } from '../sync.js';
 import { dueMistakes } from '../mistakes.js';
 import { qsetTile } from './mistakes.js';
-import { inApp } from '../platform.js';
+import { inApp, inZhixin } from '../platform.js';
 import { dailyCard } from './read.js';
 
 const WEEKDAYS = '日一二三四五六';
@@ -278,6 +278,16 @@ function welcome() {
 }
 
 function moveFromWeb() {
+  // 知新里: 连上网页版同步用的那个仓库就行
+  if (inZhixin()) {
+    return h(
+      'div',
+      { class: 'welcome-move' },
+      h('p', { class: 'welcome-move-title' }, '已在网页版使用过温故？'),
+      h('p', { class: 'muted small' }, '在同步设置里连上网页版用的仓库，卡片就会合在一起。'),
+      h('div', { class: 'row' }, h('a', { class: 'btn small', href: '#/sync' }, '同步设置'), h('a', { class: 'btn small', href: '#/settings' }, '恢复备份')),
+    );
+  }
   return h(
     'div',
     { class: 'welcome-move' },

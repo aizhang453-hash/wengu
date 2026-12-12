@@ -7,6 +7,11 @@ export function inApp(win = globalThis) {
   return Boolean(win.wenguApp);
 }
 
+// 装在知新 (用户自己做的电脑浏览器) 里
+export function inZhixin(win = globalThis) {
+  return win.wenguApp?.platform === 'zhixin';
+}
+
 // 给别的设备打开的链接用的网址
 export function siteBase(win = globalThis) {
   return inApp(win) ? SITE : `${win.location.origin}${win.location.pathname}`;
