@@ -1,7 +1,7 @@
 // 多设备同步的设置页: 教怎么建仓库和密钥, 连接 / 断开, 手机扫码连接
 
-import { h, fill, toast } from '../dom.js';
-import { loadConfig, saveConfig, parseRepo, GitHubRepo, SyncError, expiryFromDate, knownExpiry, expiryInfo, connectLinkData, parseConnectLink } from '../sync.js';
+import { h, fill, toast, openDialog } from '../dom.js';
+import { loadConfig, saveConfig, parseRepo, GitHubRepo, SyncError, expiryFromDate, knownExpiry, expiryInfo, connectLinkData, parseConnectLink, connectDataFromText } from '../sync.js';
 import { qrSvg } from '../qr.js';
 import { siteBase, onIosWeb, appLink } from '../platform.js';
 
@@ -85,6 +85,62 @@ function expiryField() {
   return { el, read };
 }
 
+// 扫码连接 (v1.91): 用摄像头扫另一台设备「在手机上连接」出的二维码 (电脑上、知新里没有别的扫码办法)
+const canScan = () => Boolean(navigator.mediaDevices?.getUserMedia);
+
+function openScanner(go) {
+  const video = h('video', { class: 'scan-video', autoplay: true, muted: true, playsinline: true });
+  const msg = h('p', { class: 'sync-msg', 'aria-live': 'polite' });
+  let stream = null;
+  let timer = 0;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
+    clearTimeout(timer);
+    stream?.getTracks().forEach((t) => t.stop());
+  };
+  const dlg = openDialog({ title: '扫码连接', body: h('div', { class: 'scan-box' }, video, msg), onClose: stop });
+  (async () => {
+    let readQr;
+    try {
+      [{ readQr }, stream] = await Promise.all([import('../scan.js'), navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })]);
+    } catch {
+      msg.textContent = '打不开摄像头';
+      return;
+    }
+    if (stopped) return stop();
+    // 电脑前面的摄像头照出来像镜子才顺眼; 手机后面的不翻
+    video.classList.toggle('mirror', stream.getVideoTracks()[0]?.getSettings().facingMode !== 'environment');
+    video.srcObject = stream;
+    video.play().catch(() => {});
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const tick = () => {
+      if (stopped) return;
+      const w = video.videoWidth;
+      const ht = video.videoHeight;
+      if (w && ht) {
+        const k = Math.min(1, 800 / Math.max(w, ht));
+        canvas.width = Math.round(w * k);
+        canvas.height = Math.round(ht * k);
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const text = readQr(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height);
+        if (text) {
+          const data = connectDataFromText(text);
+          if (data) {
+            dlg.close();
+            go(`#/sync/connect/${data}`);
+            return;
+          }
+          msg.textContent = '不是温故的二维码';
+        }
+      }
+      timer = setTimeout(tick, 200);
+    };
+    tick();
+  })();
+}
+
 export function renderSync({ go, syncer }, sub = null, data = null) {
   // 手机扫码打开的: #/sync/connect/<仓库和密钥>
   if (sub === 'connect' && data) return renderConnectLink({ go, syncer }, data);
@@ -130,6 +186,7 @@ export function renderSync({ go, syncer }, sub = null, data = null) {
       h('a', { class: 'back', href: '#/settings' }, '← 设置'),
       h('h1', {}, '多设备同步'),
       h('p', {}, '将卡片、图片、录音和学习进度保存到你的 GitHub 私有仓库。每台设备连接一次后，打开、修改或返回页面时会自动同步。'),
+      canScan() ? h('div', { class: 'row' }, h('button', { class: 'btn primary scan-btn', onclick: () => openScanner(go) }, '扫码连接')) : null,
       h(
         'ol',
         { class: 'sync-steps' },

@@ -4079,6 +4079,25 @@ a.card-row.search-hit:hover {
   margin: 0 auto 8px;
 }
 
+/* 扫码连接 (v1.91) */
+.scan-box {
+  text-align: center;
+}
+
+.scan-video {
+  display: block;
+  width: min(480px, 100%);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  background: #000;
+  object-fit: cover;
+}
+
+.scan-video.mirror {
+  transform: scaleX(-1);
+}
+
 .warn {
   color: var(--bad);
 }

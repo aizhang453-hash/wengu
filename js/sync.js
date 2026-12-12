@@ -104,6 +104,12 @@ export function connectLinkData(config) {
   return btoa(json).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
+// 扫到的二维码里的字 → 连接用的那段 (#/sync/connect/ 后面的); 不是温故的连接二维码返回 null
+export function connectDataFromText(text) {
+  const m = /#\/sync\/connect\/([A-Za-z0-9_-]+)\s*$/.exec(String(text ?? ''));
+  return m && parseConnectLink(m[1]) ? m[1] : null;
+}
+
 // 看不懂返回 null
 export function parseConnectLink(data) {
   let info = null;
