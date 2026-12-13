@@ -14,7 +14,7 @@
 //   #/quizlet             从 Quizlet 一键搬 (书签小工具)
 //   #/read                书斋 (书库): 古代启蒙读物 (#/read/<书> 目录, #/read/<书>/<第几篇> 读一篇)
 //   #/read/author/<作者>  作者页: 书斋里他的所有作品
-//   #/news                邸报 (v1.75 以前叫新闻): 中文 (#/news/en 英文), 上面快讯、下面报道; #/news/a/<编号> 一篇全文; #/news/word 每日猜词
+//   #/news...             以前的邸报 (v1.92 邸报改成 ☰ 菜单里打开 Yahoo 新闻, 这些网址现在打开首页)
 //   #/finance             财经 (v1.89): 金价、汇率、财经新闻 (#/finance/en 英文新闻)
 //   #/radio               广播 (v1.78): 全世界的网络电台, 搜、收藏; 底下的播放条换页面接着响
 //   #/chess               国际象棋 (v1.82): 跟电脑下 (#/chess/play)、复盘 (#/chess/review/<编号>); 页面代码用到才加载 (views/chess.js)
@@ -33,7 +33,7 @@
 //   #/set/<id>/blast      打陨石游戏
 //   #/set/<id>/blocks     方块游戏
 //   #/set/<id>/gems       宝石游戏
-//   #/set/<id>/wordle     (v1.75 以前的 Wordle) 现在打开邸报的每日猜词
+//   #/set/<id>/wordle     (v1.75 以前的 Wordle; 每日猜词 v1.92 去掉了) 现在打开这个卡片集
 //   #/set/<id>/diagram    标注图练习
 
 import { Store, KEY, VER_KEY } from './store.js';
@@ -51,7 +51,6 @@ import { renderMatch } from './views/match.js';
 import { renderBlast } from './views/blast.js';
 import { renderBlocks } from './views/blocks.js';
 import { renderGems } from './views/gems.js';
-import { renderDailyWord } from './views/wordle.js';
 import { renderRadio } from './views/radio.js';
 import { renderDiagramPractice } from './views/diagram.js';
 import { renderSearch } from './views/search.js';
@@ -75,7 +74,6 @@ import { renderMistakeImport } from './views/mistakeimport.js';
 import { renderSat, renderSatResults, renderSatQuestion, renderSatImport } from './views/sat.js';
 import { renderSettings } from './views/settings.js';
 import { renderLibrary, renderBook, renderPiece, renderAuthor } from './views/read.js';
-import { renderNews, renderArticle } from './views/news.js';
 import { renderFinance } from './views/finance.js';
 import { GAME_KEYS } from './games.js';
 import { SyncManager, loadConfig, expiryInfo } from './sync.js';
@@ -171,13 +169,7 @@ function parse(hash) {
   if (parts[0] === 'pet') return { page: 'pet' };
   if (parts[0] === 'read' && parts[1] === 'author' && parts[2]) return { page: 'author', name: parts[2] }; // 作者页 (v1.71)
   if (parts[0] === 'read') return parts[2] ? { page: 'read-piece', id: parts[1], n: parts[2] } : parts[1] ? { page: 'read-book', id: parts[1] } : { page: 'read' };
-  if (parts[0] === 'news') {
-    if (parts[1] === 'a' && parts[2]) return { page: 'news-article', id: parts[2] };
-    if (parts[1] === 'word') return { page: 'daily-word' };
-    // v1.74 的快讯页 (#/news/live、#/news/live/en) 并进新闻页了
-    if (parts[1] === 'live') return { page: 'news', lang: parts[2] === 'en' ? 'en' : 'zh' };
-    return { page: 'news', lang: parts[1] === 'en' ? 'en' : 'zh' };
-  }
+  if (parts[0] === 'news') return { page: 'home' }; // 以前的邸报 (v1.92 改成打开 Yahoo 新闻)
   if (parts[0] === 'sync') return { page: 'sync', sub: parts[1] ?? null, data: parts[2] ?? null };
   // 合起来学的「卡片集页」就是文件夹页
   if (parts[0] === 'set' && parts[1]?.startsWith('folder:') && !parts[2]) return { page: 'folder', id: parts[1].slice(7) };
@@ -192,7 +184,7 @@ function parse(hash) {
     if (sub === 'blast') return { page: 'blast', id: parts[1] };
     if (sub === 'blocks') return { page: 'blocks', id: parts[1] };
     if (sub === 'gems') return { page: 'gems', id: parts[1] };
-    if (sub === 'wordle') return { page: 'daily-word' };
+    if (sub === 'wordle') return { page: 'set', id: parts[1] };
     if (sub === 'diagram') return { page: 'diagram', id: parts[1] };
   }
   return { page: 'missing' };
@@ -258,9 +250,6 @@ function render() {
   else if (route.page === 'read-book') view = renderBook(ctx, route.id);
   else if (route.page === 'author') view = renderAuthor(ctx, route.name);
   else if (route.page === 'read-piece') view = renderPiece(ctx, route.id, route.n);
-  else if (route.page === 'news') view = renderNews(ctx, route.lang);
-  else if (route.page === 'news-article') view = renderArticle(ctx, route.id);
-  else if (route.page === 'daily-word') view = renderDailyWord(ctx);
   else if (route.page === 'radio') view = renderRadio(ctx);
   else if (route.page === 'finance') view = renderFinance(ctx, route.lang);
   else if (route.page === 'chess') view = chessView(ctx, route.sub);

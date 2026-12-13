@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHtml, decode, blocksFrom, parseRss, itemFrom, cctvItems, isVideo, isOpinion, voaArticle, guardianItem, merge, collect, wirePhoto, idOf, options, SOURCES, RFA_CREDIT, wikiText, otdText, otdOf, picOf, zhPicPage } from '../tools/news.mjs';
-import { validIndex, loadIndex, loadArticle, newsBases, NEWS_BASES, guardianExpired, visibleItems, itemsFor, liveItems, longItems, brokenMinutes, ownsSite, ACTIONS_URL, byDay, dayLabel, agoText, itemHref, langHref, inlineText, spokenParts, seenIds, markSeen, SEEN_KEY, todayOf, localDay } from '../js/news.js';
+import { validIndex, loadIndex, newsBases, NEWS_BASES, brokenMinutes, ownsSite, ACTIONS_URL, byDay, dayLabel, agoText, seenIds, markSeen, SEEN_KEY, todayOf, localDay } from '../js/news.js';
 
 options.gap = 0; // 测试不用等
 
@@ -250,49 +250,13 @@ const DATA = {
   ],
 };
 
-test('新闻页: 卫报过了 24 小时不显示; 按语言、按来源; 快讯是 24 小时内只有标题的, 报道是能读全文的', () => {
+test('新闻: 文件像不像样', () => {
   assert.equal(validIndex(DATA), true);
   assert.equal(validIndex({ ...DATA, v: 1 }), false);
   assert.equal(validIndex({ ...DATA, items: [] }), false);
-  assert.equal(guardianExpired(DATA.items[2], NOW), true);
-  assert.equal(guardianExpired(DATA.items[3], NOW), false);
-  assert.equal(guardianExpired({ src: 'guardian' }, NOW), true); // 不知道什么时候拿的: 也当过期
-  assert.equal(guardianExpired(DATA.items[0], NOW), false);
-  assert.deepEqual(
-    visibleItems(DATA, NOW).map((x) => x.id),
-    ['cns-1', 'voa-1', 'guardian-1', 'bbc-1', 'voa-2', 'voa-3'],
-  );
-  assert.deepEqual(
-    itemsFor(DATA, 'en', { now: NOW }).map((x) => x.id),
-    ['guardian-1', 'bbc-1'],
-  );
-  assert.deepEqual(
-    itemsFor(DATA, 'zh', { src: 'voa', now: NOW }).map((x) => x.id),
-    ['voa-1', 'voa-2', 'voa-3'],
-  );
-  assert.deepEqual(
-    liveItems(DATA, 'zh', NOW).map((x) => x.id),
-    ['cns-1'],
-  );
-  assert.deepEqual(
-    liveItems(DATA, 'en', NOW).map((x) => x.id),
-    ['bbc-1'],
-  );
-  assert.deepEqual(
-    longItems(DATA, 'zh', NOW).map((x) => x.id),
-    ['voa-1', 'voa-2', 'voa-3'],
-  ); // 报道不只 24 小时
-  assert.deepEqual(
-    longItems(DATA, 'en', NOW).map((x) => x.id),
-    ['guardian-1'],
-  );
 });
 
-test('新闻页: 点了去哪、日子、几小时前、朗读的内容', () => {
-  assert.equal(itemHref(DATA.items[1]), '#/news/a/voa-1');
-  assert.equal(itemHref(DATA.items[0]), 'https://cns/1'); // 只有标题的: 原网站
-  assert.equal(langHref('en'), '#/news/en');
-  assert.equal(langHref('zh'), '#/news');
+test('新闻页: 按日子分、日子、几小时前', () => {
   assert.deepEqual(
     byDay([{ at: '2026-11-11T09:00:00' }, { at: '2026-11-11T08:00:00' }, { at: '2026-11-10T23:00:00' }]).map((d) => [d.day, d.items.length]),
     [
@@ -308,15 +272,6 @@ test('新闻页: 点了去哪、日子、几小时前、朗读的内容', () => 
   assert.equal(agoText(ago(0.5), NOW), '30 分钟前');
   assert.equal(agoText(ago(3), NOW), '3 小时前');
   assert.equal(agoText(ago(49), NOW), '2 天前');
-  assert.equal(inlineText(['甲', { a: 'https://x', t: '乙' }, { b: '丙' }, { i: '丁' }]), '甲乙丙丁');
-  assert.deepEqual(spokenParts({ t: '标题', lede: ['导语'], body: [{ p: ['一段'] }, { img: { src: 'x' } }, { h: '小标题' }, { li: [['甲'], ['乙']] }, { q: ['引文'] }, { more: true }] }), [
-    { k: 'title', text: '标题' },
-    { k: 'lede', text: '导语' },
-    { k: 0, text: '一段' },
-    { k: 2, text: '小标题' },
-    { k: 3, text: '甲；乙' },
-    { k: 4, text: '引文' },
-  ]);
 });
 
 test('新闻页: 从哪拿 — 先 GitHub 再 jsDelivr (自己电脑上先用本地的); 拿不到、格式不对的换下一个', async () => {
@@ -346,11 +301,6 @@ test('新闻页: 从哪拿 — 先 GitHub 再 jsDelivr (自己电脑上先用本
   });
   assert.equal(none.data, null);
   assert.equal(none.error.message, '断网');
-  // 全文: 卫报过了 24 小时的不给
-  const art = { id: 'g', src: 'guardian', t: 'x', body: [{ p: ['y'] }], got: ago(1) };
-  assert.equal(await loadArticle('g', { bases: ['b/'], now: NOW, fetchOne: async () => art }), art);
-  assert.equal(await loadArticle('g', { bases: ['b/'], now: NOW, fetchOne: async () => ({ ...art, got: ago(30) }) }), null);
-  assert.deepEqual(await loadArticle('v', { bases: ['b/'], now: NOW, fetchOne: async (u) => (u === 'b/a/v.json' ? { id: 'v', src: 'voa', t: 'x', body: [] } : null) }), { id: 'v', src: 'voa', t: 'x', body: [] });
 });
 
 test('邸报: 新闻一个小时没变就算自动更新断了; 只提醒网站主人 (同步设置里的 GitHub 账号)', () => {

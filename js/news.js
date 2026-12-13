@@ -1,20 +1,18 @@
-// 新闻 (v1.74): 拿新闻、存一份在这台设备上 (断网也能看上次的), 还有新闻页要用的小工具。页面在 views/news.js
+// 新闻 (v1.74): 拿新闻、存一份在这台设备上 (断网也能看上次的), 还有页面要用的小工具。
+// v1.92: 邸报改成打开 Yahoo 新闻, 这里拿的只给财经页 (财经新闻, views/finance.js) 和首页 (今日一图、历史上的今天, views/homedaily.js) 用
 //
 // 新闻从哪来: GitHub Actions 每 15 分钟拿一次各家的新闻 (tools/news.mjs), 放在仓库 news 分支:
-//   latest.json  所有新闻的标题、时间、链接 (报道还有摘要、图); 有哪几家见 tools/news.mjs 的 SOURCES
-//   a/<编号>.json 能放全文的那几家 (美国之音、自由亚洲电台、卫报、NASA), 一篇一个
+//   latest.json  所有新闻的标题、时间、链接; 财经新闻在 fin 里; 今日一图、历史上的今天在 days 里; 有哪几家见 tools/news.mjs 的 SOURCES
+//   a/<编号>.json 邸报能读全文的那几家 (还在拿, 旧版的温故还在用; 新的不读了)
 // 先从 GitHub 拿 (raw.githubusercontent.com), 拿不到再试 jsDelivr (同一份文件, 国内有时候更好连)。
 // 在自己电脑上跑 (npm start) 时先用本地的 news/ (node tools/news.mjs 生成的)。
 // 拿到的存在 IndexedDB (不放 localStorage: 那里放卡片, 空间要留着)。
-// 卫报的规定: 内容最多留 24 小时。卫报的文章拿来 (got) 超过 24 小时的不显示, 这台设备上存着的也删掉
 
 import { SITE } from './platform.js';
 
 const [, OWNER, REPO] = /^https:\/\/([^.]+)\.github\.io\/([^/]+)\//.exec(SITE) ?? [];
 export const NEWS_BASES = [`https://raw.githubusercontent.com/${OWNER}/${REPO}/news/`, `https://cdn.jsdelivr.net/gh/${OWNER}/${REPO}@news/`];
 export const FRESH_MS = 5 * 60 * 1000; // 五分钟内拿过的不再拿 (新闻每 15 分钟才更新一次)
-export const GUARDIAN_MS = 24 * 3600 * 1000;
-export const LIVE_MS = 24 * 3600 * 1000; // 快讯只列 24 小时内的
 export const LANGS = { zh: '中文', en: 'English' };
 
 // 自动更新断了的提醒 (v1.77): 接力 15 分钟拿一次, 新闻一个小时都没变, 多半是断了。
@@ -105,7 +103,7 @@ export async function loadIndex({ force = false, maxAge = FRESH_MS, now = Date.n
       }
       const rec = { data, at: now };
       await idbPut('index', rec);
-      pruneArticles(data, now);
+      dropArticles();
       return { ...rec, stale: false };
     } catch (e) {
       error = e;
@@ -115,53 +113,10 @@ export async function loadIndex({ force = false, maxAge = FRESH_MS, now = Date.n
   return { data: null, at: 0, stale: true, error };
 }
 
-// 一篇全文: 存着的先用, 没有再去拿; 卫报的过了 24 小时不给
-export async function loadArticle(id, { now = Date.now(), bases = newsBases(), fetchOne = fetchJson } = {}) {
-  const ok = (a) => a && Array.isArray(a.body) && !guardianExpired(a, now);
-  const saved = await idbGet(`a:${id}`);
-  if (ok(saved)) return saved;
-  for (const base of bases) {
-    try {
-      const a = await fetchOne(`${base}a/${encodeURIComponent(id)}.json`);
-      if (!ok(a)) continue;
-      await idbPut(`a:${id}`, a);
-      return a;
-    } catch {
-      // 换下一个
-    }
-  }
-  return null;
-}
-
-// 存着的全文: 已经不在列表里的、卫报过了 24 小时的删掉
-export async function pruneArticles(data, now = Date.now()) {
-  const keep = new Set(visibleItems(data, now).map((x) => `a:${x.id}`));
+// 以前邸报存在这台设备上的全文 (v1.92 起不用了): 删掉
+export async function dropArticles() {
   const keys = await idbKeys();
-  await idbDel(keys.filter((k) => String(k).startsWith('a:') && !keep.has(k)));
-}
-
-// ---- 页面用的小工具 ----
-
-export const guardianExpired = (x, now = Date.now()) => x.src === 'guardian' && !(now - Date.parse(x.got) < GUARDIAN_MS);
-
-// 能显示的新闻 (卫报过了 24 小时的不要), 新的在前
-export function visibleItems(data, now = Date.now()) {
-  return (data?.items ?? []).filter((x) => !guardianExpired(x, now));
-}
-
-// 一种语言的; src: 只要这一家
-export function itemsFor(data, lang, { src = null, now = Date.now() } = {}) {
-  return visibleItems(data, now).filter((x) => x.lang === lang && (!src || x.src === src));
-}
-
-// 快讯 (v1.75): 只有标题的那几家 (点了去原网站), 24 小时内的; src: 只要这一家
-export function liveItems(data, lang, now = Date.now(), src = null) {
-  return itemsFor(data, lang, { src, now }).filter((x) => !x.full && now - Date.parse(x.at) < LIVE_MS);
-}
-
-// 报道: 能在温故里读全文的, 新的在前
-export function longItems(data, lang, now = Date.now()) {
-  return itemsFor(data, lang, { now }).filter((x) => x.full);
+  await idbDel(keys.filter((k) => String(k).startsWith('a:')));
 }
 
 // 按日子分组 (照这台设备的时间): [{ day: 'YYYY-MM-DD', items }]
@@ -232,23 +187,4 @@ export function agoText(iso, now = Date.now()) {
   const hr = Math.round(min / 60);
   if (hr < 24) return `${hr} 小时前`;
   return `${Math.round(hr / 24)} 天前`;
-}
-
-// 列表里一条点了去哪: 能读全文的在温故里读, 其余的打开原网站
-export const itemHref = (x) => (x.full ? `#/news/a/${encodeURIComponent(x.id)}` : x.u);
-export const langHref = (lang) => (lang === 'en' ? '#/news/en' : '#/news');
-export const itemOf = (data, id) => data?.items.find((x) => x.id === id) ?? null;
-
-// 段落里的一段段 (字、链接、粗体……) → 纯文字 (朗读用)
-export const inlineText = (parts) => (parts ?? []).map((x) => (typeof x === 'string' ? x : (x.t ?? x.b ?? x.i ?? ''))).join('');
-
-// 朗读: 标题、导语、正文的段落、小标题、列表、引文, 一块一条 (k 是第几块, 页面上标出念到哪)
-export function spokenParts(a) {
-  const parts = [{ k: 'title', text: a.t }];
-  if (a.lede?.length) parts.push({ k: 'lede', text: inlineText(a.lede) });
-  (a.body ?? []).forEach((b, i) => {
-    const text = b.p ? inlineText(b.p) : b.q ? inlineText(b.q) : b.h ? b.h : b.li ? b.li.map(inlineText).join('；') : '';
-    if (text.trim()) parts.push({ k: i, text });
-  });
-  return parts;
 }

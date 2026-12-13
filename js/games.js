@@ -5,7 +5,7 @@ import { shuffle } from './questions.js';
 import { stripMarks } from './rich.js';
 
 // ---- 有哪几个游戏 ----
-// (v1.76: Wordle 搬到邸报, 改成每日猜词, 不再从卡片集挑词; 见 wordle.js)
+// (v1.76: Wordle 搬到邸报, 改成每日猜词, 不再从卡片集挑词; v1.92 每日猜词去掉了)
 export const GAMES = [
   { key: 'match', emoji: '🧩', name: '配对', hint: '将词语与释义配对，计时' },
   { key: 'blast', emoji: '☄️', name: '打陨石', hint: '根据释义击中正确词语' },

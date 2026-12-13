@@ -3456,11 +3456,6 @@ a.card-row.search-hit:hover {
   margin-top: 28px;
 }
 
-
-
-
-
-
 .folder-tile {
   background: var(--surface-2);
 }
@@ -3786,194 +3781,6 @@ a.card-row.search-hit:hover {
 
 .gem.nope {
   animation: shake 0.3s;
-}
-
-/* ---- Wordle ---- */
-.wordle-page {
-  max-width: 560px;
-}
-
-.wordle-title {
-  margin: 0;
-  text-align: center;
-  letter-spacing: 0.05em;
-}
-
-.wordle-stats {
-  margin-bottom: 10px;
-  text-align: center;
-}
-
-.wordle-clue {
-  margin-bottom: 14px;
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.wordle-clue .row {
-  justify-content: space-between;
-}
-
-.wordle-clue .link-btn {
-  margin: 0;
-}
-
-.wordle-clue-text {
-  margin-top: 4px;
-  font-size: 1.05rem;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.wordle-grid {
-  --len: 5;
-  display: grid;
-  gap: 6px;
-  width: min(100%, calc(var(--len) * 58px));
-  margin: 0 auto 14px;
-}
-
-.wordle-row {
-  display: grid;
-  grid-template-columns: repeat(var(--len), 1fr);
-  gap: 6px;
-}
-
-.wordle-row.shake-row {
-  animation: shake 0.35s;
-}
-
-.tile {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border: 2px solid var(--border);
-  border-radius: 6px;
-  font-size: clamp(1rem, 6vw, 1.7rem);
-  font-weight: 800;
-  text-transform: uppercase;
-  user-select: none;
-}
-
-.tile.filled {
-  border-color: var(--muted);
-}
-
-.tile.correct,
-.kb-key.correct {
-  border-color: #4caf6d;
-  background: #4caf6d;
-  color: #fff;
-}
-
-.tile.present,
-.kb-key.present {
-  border-color: #d6a91f;
-  background: #d6a91f;
-  color: #fff;
-}
-
-.tile.absent,
-.kb-key.absent {
-  border-color: #7b766f;
-  background: #7b766f;
-  color: #fff;
-}
-
-.tile.reveal {
-  animation: flip-in 0.45s both;
-}
-
-@keyframes flip-in {
-  0% {
-    transform: rotateX(90deg);
-  }
-  100% {
-    transform: rotateX(0);
-  }
-}
-
-.wordle-kb {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-top: 8px;
-}
-
-.kb-row {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-}
-
-.kb-key {
-  flex: 1;
-  max-width: 44px;
-  height: 52px;
-  padding: 0;
-  border: none;
-  border-radius: 6px;
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.kb-key.wide {
-  flex: 1.6;
-  max-width: 70px;
-  font-size: 0.85rem;
-}
-
-.wordle-end {
-  margin-bottom: 12px;
-}
-
-.wordle-end h2 {
-  margin: 0 0 8px;
-}
-
-.wordle-answer {
-  margin-bottom: 14px;
-}
-
-.wordle-answer .answer-text {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 1.4rem;
-}
-
-.wordle-dist {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  max-width: 320px;
-  margin: 0 auto 16px;
-  text-align: left;
-  font-size: 0.8rem;
-}
-
-.dist-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dist-bar {
-  padding: 1px 6px;
-  border-radius: 3px;
-  background: var(--surface-2);
-  text-align: right;
-}
-
-.dist-bar.this {
-  background: #4caf6d;
-  color: #fff;
 }
 
 /* ---- 多设备同步 ---- */
@@ -4775,10 +4582,6 @@ a.pick-row:hover {
   font-size: 1.3rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.wordle-page .game-stage {
-  max-width: 560px;
 }
 
 /* ---- 打陨石 ---- */
@@ -9594,18 +9397,6 @@ button.pick-row:hover {
   text-indent: 0;
 }
 
-.read-piece.size-0 .read-text {
-  font-size: 1.05rem;
-}
-
-.read-piece.size-1 .read-text {
-  font-size: 1.25rem;
-}
-
-.read-piece.size-2 .read-text {
-  font-size: 1.5rem;
-}
-
 .read-notes {
   margin: 12px 0 0;
   text-align: center;
@@ -9931,7 +9722,6 @@ button.pick-row:hover {
   color: var(--muted);
 }
 
-
 /* 文件夹方块: 名字下面一行「2 个文件夹、9 个卡片集」 */
 .folder-count {
   margin-top: -2px;
@@ -10158,62 +9948,16 @@ button.pick-row:hover {
   border-color: var(--accent);
 }
 
-/* ==== 新闻 (v1.74, v1.75 重新排过): #/news 新闻、#/news/live 全部快讯、#/news/a/<编号> 一篇全文 ==== */
+/* ==== 新闻 (v1.74 的邸报; v1.92 邸报改成打开 Yahoo 新闻, 留下财经页用的、首页的天气、今日一图、历史上的今天) ==== */
+
+/* 邸报 (v1.92): ☰ 菜单里点了弹的小框, 中文、English 两个一样宽 */
+.yahoo-pick .btn {
+  flex: 1;
+  justify-content: center;
+}
 .news-wait {
   padding: 40px 0;
   text-align: center;
-}
-
-/* 报头 (v1.81, 像报纸头版):
-   中文 | English                    几分钟前更新 刷新
-                     邸 报
-   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-   2026年11月11日 星期三  农历丙午年十月初三     天气
-   ═══════════════════════════════════════════════════ */
-.news-mast {
-  margin-bottom: 22px;
-}
-
-.news-mast-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-
-.news-mast-title {
-  margin: 10px 0 12px;
-  font-family: var(--font-serif);
-  font-size: clamp(2.6rem, 9vw, 3.6rem);
-  font-weight: 900;
-  letter-spacing: 0.35em;
-  line-height: 1.1;
-  text-align: center;
-  text-indent: 0.35em; /* 字距加在每个字后面, 往右挪一点才居中 */
-}
-
-.news-mast-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding: 7px 2px;
-  border-top: 2px solid var(--text);
-  border-bottom: 4px double var(--text);
-}
-
-.news-mast-date {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
-  font-family: var(--font-serif);
-  font-size: 0.95rem;
-}
-
-.news-mast-term {
-  color: var(--accent);
-  font-weight: 700;
 }
 
 .news-head-tools {
@@ -10272,26 +10016,7 @@ button.pick-row:hover {
   font-weight: 600;
 }
 
-/* 天气 (右上角一小块, 点了换城市) */
-.news-weather {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.news-weather:hover {
-  border-color: var(--accent);
-}
-
+/* 天气: 换城市的小窗口 */
 .weather-search {
   display: flex;
   gap: 8px;
@@ -10328,9 +10053,8 @@ button.pick-row:hover {
   margin: 14px 0 0;
 }
 
-/* 天气栏 (v1.80): 照报纸的天气版, 在每日猜词下面 */
+/* 天气栏 (v1.80): 照报纸的天气版; v1.92 在首页最下面 */
 .wx {
-  scroll-margin-top: calc(var(--topbar-h) + 12px); /* 点右上角的天气跳过来时, 不被顶上那条挡住 */
   margin: 0 0 30px;
   padding: 16px 20px;
   border: 1px solid var(--line);
@@ -10495,45 +10219,6 @@ button.pick-row:hover {
   }
 }
 
-/* 每日猜词的入口 (快讯下面一条) */
-.news-word {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  margin: -14px 0 30px;
-  padding: 14px 20px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text);
-  text-decoration: none;
-}
-
-.news-word:hover {
-  border-color: var(--accent);
-}
-
-.news-word-title {
-  font-weight: 700;
-}
-
-.news-word-go {
-  margin-left: auto;
-  color: var(--muted);
-}
-
-/* 每日猜词那一页 */
-.daily-word {
-  max-width: 560px;
-  margin: 0 auto;
-}
-
-.daily-word-head {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
 /* 哪一家 (红字) */
 .news-src {
   color: var(--accent);
@@ -10616,223 +10301,11 @@ button.pick-row:hover {
   line-height: 1.55;
 }
 
-/* 长文章: 第一篇大一点, 其余一行一篇、右边小图 */
-.news-long-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 4px;
-}
-
-.news-long-head h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.news-gu-logo {
-  display: inline-block;
-  line-height: 0;
-}
-
-.news-gu-logo img {
-  width: 100px;
-  height: auto;
-}
-
-/* 卫报的文章: 标志在作者下面 */
-.news-gu-note {
-  margin: 0 0 12px;
-}
-
-.news-long-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.news-long-list li {
-  border-bottom: 1px solid var(--line);
-}
-
-.news-long-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 14px 2px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.news-long-row:hover .news-long-title {
-  color: var(--accent);
-}
-
-.news-long-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.news-meta-line {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.news-long-title {
-  font-size: 1.02rem;
-  font-weight: 600;
-  line-height: 1.55;
-}
-
-.news-long-sum {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.news-pic-box {
-  display: block;
-  flex: none;
-  width: 112px;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  border-radius: 10px;
-  background: var(--surface-2);
-}
-
-.news-pic-box img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%; /* 人像多是脸在上面 */
-}
-
-.news-long-lead .news-long-row {
-  gap: 22px;
-  padding: 16px 2px 20px;
-}
-
-.news-long-lead .news-long-text {
-  gap: 8px;
-}
-
-.news-long-lead .news-long-title {
-  font-family: var(--font-serif);
-  font-size: 1.4rem;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.news-long-lead .news-pic-box {
-  width: 280px;
-  aspect-ratio: 16 / 10;
-  border-radius: 12px;
-}
-
 @media (max-width: 640px) {
   .news-flash {
     padding: 14px 14px 10px;
     border-radius: 14px;
   }
-
-  .news-pic-box {
-    width: 86px;
-  }
-
-  /* 第一篇: 图在上面 */
-  .news-long-lead .news-long-row {
-    flex-direction: column-reverse;
-    gap: 12px;
-  }
-
-  .news-long-lead .news-pic-box {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-  }
-
-  .news-long-lead .news-long-title {
-    font-size: 1.22rem;
-  }
-}
-
-/* 一篇全文 */
-.news-story {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.news-meta {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-}
-
-.news-article h1 {
-  margin: 6px 0 8px;
-  font-family: var(--font-serif);
-  font-size: 1.8rem;
-  line-height: 1.35;
-}
-
-.news-by {
-  margin: 0 0 10px;
-  font-size: 0.92rem;
-}
-
-.news-credit-box {
-  margin: 8px 0 14px;
-  padding: 10px 12px;
-  border-left: 3px solid var(--border);
-  border-radius: 4px;
-  background: var(--surface-2);
-  font-size: 0.82rem;
-  line-height: 1.6;
-}
-
-.news-legal {
-  margin: 8px 0 14px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--mid-soft);
-  font-size: 0.9rem;
-}
-
-.news-lede {
-  margin: 0 0 14px;
-  padding-left: 12px;
-  border-left: 3px solid var(--accent);
-  font-size: 1.08rem;
-  line-height: 1.75;
-}
-
-.news-tools {
-  margin: 4px 0 14px;
-}
-
-.news-say.on {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.news-pic {
-  margin: 14px 0 22px;
-}
-
-.news-pic img {
-  display: block;
-  max-width: 100%;
-  max-height: 480px; /* 竖的人像别占一整屏 */
-  height: auto;
-  margin: 0 auto;
-  border-radius: 12px;
-  background: var(--surface-2);
 }
 
 .news-credit {
@@ -10840,51 +10313,6 @@ button.pick-row:hover {
   color: var(--muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
-}
-
-.news-article p,
-.news-article li,
-.news-article blockquote {
-  font-size: 1.04rem;
-  line-height: 1.85;
-}
-
-.news-article p {
-  margin: 0 0 1em;
-}
-
-.news-article :lang(en) p,
-.news-article:lang(en) p,
-.news-article:lang(en) li {
-  line-height: 1.7;
-}
-
-.news-article h2 {
-  margin: 1.5em 0 0.6em;
-  font-size: 1.12rem;
-}
-
-.news-article ul,
-.news-article ol {
-  margin: 0 0 1em;
-  padding-left: 1.3em;
-}
-
-.news-article blockquote {
-  margin: 0 0 1em;
-  padding: 2px 0 2px 14px;
-  border-left: 3px solid var(--border);
-  color: var(--muted);
-}
-
-.news-article .news-speaking {
-  border-radius: 6px;
-  background: var(--accent-soft);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-
-.news-more {
-  font-size: 0.9rem;
 }
 
 /* 评论文章 (v1.81): 台名后面一个小框 */
@@ -10905,14 +10333,8 @@ button.pick-row:hover {
 }
 
 /* 点过的 (v1.81): 标题变灰 */
-.news-live-row.seen .news-live-title,
-.news-long-row.seen .news-long-title,
-.news-long-row.seen .news-long-sum {
+.news-live-row.seen .news-live-title {
   color: var(--muted);
-}
-
-.news-long-row.seen .news-long-title {
-  font-weight: 500;
 }
 
 /* 今日一图、历史上的今天 (v1.81) */
@@ -10986,95 +10408,6 @@ button.pick-row:hover {
   font-family: var(--font-serif);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-/* 文章页的按钮: 朗读、字小、字大 */
-.news-tools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* 字号 (v1.81): 小、中 (原来的)、大 */
-.news-article.size-0 p,
-.news-article.size-0 li,
-.news-article.size-0 blockquote {
-  font-size: 0.94rem;
-}
-
-.news-article.size-2 p,
-.news-article.size-2 li,
-.news-article.size-2 blockquote {
-  font-size: 1.22rem;
-}
-
-.news-article.size-2 .news-lede {
-  font-size: 1.24rem;
-}
-
-/* 点词查意思 (v1.81, wordpop.js): 点的词标一下, 旁边一小块 */
-::highlight(news-word) {
-  background-color: var(--accent-soft);
-  color: var(--accent);
-}
-
-.news-article.word-lookup :is(p, li, blockquote, h2) {
-  cursor: pointer;
-}
-
-.word-pop {
-  position: absolute;
-  z-index: 60;
-  padding: 10px 14px 12px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 18%);
-  font-size: 0.95rem;
-}
-
-.word-pop[hidden] {
-  display: none;
-}
-
-.word-pop-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-.word-pop-word {
-  font-size: 1.2rem;
-}
-
-.word-pop-ph {
-  font-size: 0.88rem;
-}
-
-.word-pop-x {
-  margin-left: auto;
-}
-
-.word-pop-tr {
-  margin: 2px 0;
-  line-height: 1.6;
-}
-
-.word-pop-from {
-  margin: 2px 0 6px;
-}
-
-.word-pop-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.news-original {
-  margin-top: 1.6em;
-  font-weight: 600;
 }
 
 /* ==== 财经 (v1.89): #/finance ====
@@ -11591,7 +10924,6 @@ body.radio-on:has(.game-page) .radio-bar {
   flex: 1;
   accent-color: var(--accent);
 }
-
 
 .radio-sleep-choices {
   display: flex;

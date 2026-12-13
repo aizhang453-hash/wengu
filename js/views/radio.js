@@ -1,6 +1,6 @@
 // 广播 (v1.78, #/radio): 全世界的网络电台 (电台目录和规矩见 ../radio.js; 播放和底下那一条见 radiobar.js)
 //   v1.79 (用户挑的): 最上面「正在播放」的大面板 (台标、台名、播放 / 暂停、收藏、睡觉定时、音量, 放着时有跳动的声音条);
-//   下面搜电台 (台名、种类、城市、国家); 没搜的时候列: 收藏、附近的台 (按邸报天气定的地方)、热门。
+//   下面搜电台 (台名、种类、城市、国家); 没搜的时候列: 收藏、附近的台 (按首页天气定的地方)、热门。
 //   收藏跟着卡片同步 (store.data.radio)。v1.79.1: 用户说「最近听过」看着难受, 去掉了 (也不再记)
 //   v1.78.1: 热门不分「中文 | 全世界」; v1.78.2: 搜索框清空就回到原样 (不要「不搜了」)
 
@@ -123,7 +123,7 @@ export function renderRadio({ store }) {
     );
   }
 
-  // 附近的台: 还没有地方的话, 给一个「看看我附近的台」(要位置; 跟邸报天气用同一个地方)
+  // 附近的台: 还没有地方的话, 给一个「看看我附近的台」(要位置; 跟首页天气用同一个地方)
   function nearExtra() {
     if (near?.length) return null;
     if (nearNote) return h('p', { class: 'muted small radio-near-note' }, nearNote);
@@ -170,7 +170,7 @@ export function renderRadio({ store }) {
       nearNote = '';
       await loadNear(here);
     } catch (e) {
-      nearNote = e?.code === 1 ? '没有位置权限：可以在邸报右上角的天气里填城市，或者直接搜城市名。' : '定位不了：可以直接搜城市名。';
+      nearNote = e?.code === 1 ? '没有位置权限：可以在首页的天气里填城市，或者直接搜城市名。' : '定位不了：可以直接搜城市名。';
       if (box.isConnected) draw();
     }
   }

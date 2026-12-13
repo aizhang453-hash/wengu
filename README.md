@@ -30,8 +30,8 @@
 | **书斋** | 古诗文原文免费读（以前叫「阅读」），书架分四层：诗词（唐诗三百首、宋词三百首、千家诗）、经典与古文（论语、古文观止）、启蒙读物（三字经、百家姓、千字文、弟子规、声律启蒙、增广贤文、朱子家训、幼学琼林）、古典小说（西游记，一回一回读）；每日一首、搜索、收藏、目录里的「接着读」、简体 / 繁体、朗读；《古文观止》里 33 篇名篇有注释、译文、出自这篇的成语和名句；搜索也能搜成语；一键做成「接下句」「字词」「成语」卡片集来背 |
 | **国际象棋** | 跟电脑下（8 个对手，每人一个分，从 250 到最强，会说话）；跟教练下（5 个教练，边下边教，走错了能收回）；复盘：每一步标出好坏（妙着、好棋、开局谱、最佳……失误、大错）、准确率、棋局等级、开局 / 战术 / 战略 / 残局、局势曲线，教练按自己的性格一步一步讲还会念出来，「下一页」「解析」，15 个技巧；棋从 chess.com 拿（填用户名）或粘贴棋谱；引擎是干鳕鱼（Stockfish 19） |
 | **广播** | 全世界的网络电台：搜（台名、种类、城市、国家）、正在播放的大面板、睡觉定时、收藏（同步）、附近的台、热门；换页面接着响 |
-| **邸报** | 新闻（以前叫「新闻」），分中文、English：上面是快讯（24 小时内各家的标题），下面是报道（美国之音、自由亚洲电台、卫报、NASA、Radio Free Asia、KFF Health News、Global Voices，在温故里读全文、可以朗读）；报纸那样的天气栏；每日猜词；每 15 分钟自动更新，断网也能看上次的 |
-| **财经** | 金价（美元/盎司、元/克）、汇率（八种外币换人民币，跟前一天比涨跌）、财经新闻（中文、English，标题点了去原网站）；跟邸报一起自动更新 |
+| **邸报** | 打开 Yahoo 新闻：中文是香港 Yahoo 新闻，English 是 Yahoo News |
+| **财经** | 金价（美元/盎司、元/克）、汇率（八种外币换人民币，跟前一天比涨跌）、财经新闻（中文、English，标题点了去原网站）；每 15 分钟自动更新 |
 | **导入与导出** | Quizlet（粘贴或书签）、Excel、CSV、Anki 卡组（含复习进度）、拍照生成卡片；导出 Excel、CSV、Anki，打印，分享链接 |
 | **统计** | 复习预测、学习记录、记忆率、卡片状态、学习时段分析 |
 | **同步与备份** | 通过个人 GitHub 私有仓库在多设备间同步；备份文件导出与恢复 |
@@ -90,32 +90,33 @@
 - 成语和名句：这 20 篇正文下面列出出自这篇的成语、名句和词语（只收出自这篇的，化用别的书的写明「语本……」），点「看原文」跳到那一段并标出那几个字；还有「知道吗」，写相关的常识，有的能点过去读书库里相关的那篇。在书架上也能搜成语，找到出处。
 - 做成卡片背：「接下句」是正面一句、背面下一句（诗的第一张是「题目第一句」），「整首 / 整段」是正面题目、背面全文，有注释的篇还能做「字词」（正面是注释的词和它在的那一小句，背面是解释）和「成语」（正面成语，背面意思和出处原句）；可以只做这一篇，也可以整本做成一个卡片集。
 
-### 邸报（新闻）
+### 邸报
 
-- 在左上角 ☰ 的「邸报」（v1.76 以前叫「新闻」；邸报是古代传抄朝廷消息的报），分「中文」「English」两页。
-- 最上面是报纸头版那样的报头：「邸报」两个大字，下面两条线夹着日期、农历（节气那天写上节气）和天气。农历照香港天文台的公历农历对照表（`tools/lunar-days.mjs` 生成 `js/library/lunar-days.js`，2000–2100 年），不用浏览器自带的农历（有几年差一天）。
-- 快讯下面有一块「天气栏」，照报纸的天气版：今天的详细情况（体感、降水概率、风、湿度、紫外线、空气质量、日出日落、月相、昨天的气温）、生活提示（穿衣、带伞、防晒）、以后 7 天、世界大城市的天气。
-- 右上角是当地天气的一行字，点它跳到下面的天气栏。第一次打开会问要不要给位置，不给就在天气栏里点「填城市看天气」自己填（以后在天气栏点「换城市」换）（天气来自免费的 Open-Meteo；城市名来自 BigDataCloud；位置只留到两位小数，存在这台设备上）。
-- 快讯下面是「每日猜词」：每天一个五个字母的英文词，大家一样，6 次猜出来（绿：字母和位置都对；黄：有这个字母但位置不对；灰：没有）。v1.76 以前学习游戏里的 Wordle 搬到这里改成了每天一个词；词表来自开源的 SCOWL（`tools/words.mjs` 生成 `js/words.js`），常用的词排在前面。
-- 上面是「快讯」：24 小时内各家的标题，新的在上面，点了在新的网页里打开原网站。中文：中新网、央视新闻、界面新闻、BBC 中文、德国之声、法广、香港电台、中央社（繁体的转成简体）；英文：NPR、Al Jazeera、PBS NewsHour、DW、France 24、CBS News、ABC News。都是不用付费、不用登录就能看全文的网站（BBC 英文版在美国有付费墙，没放）；视频页不放。
-- 下面是「报道」：美国之音、自由亚洲电台（中文），卫报（最新 15 篇）、NASA、Radio Free Asia、KFF Health News、Global Voices（英文；Global Voices 的作者大多是志愿者，标着「志愿者撰稿」），在温故里读全文，可以朗读、调字号。
-- 评论文章（卫报的评论版、标题写着「观点：」「评论：」的……）台名后面标着「评论」；点过的快讯、报道标题变灰（记在这台设备上，三天后忘掉）。
-- 英文报道里点一个词，旁边弹出中文意思、音标，能朗读，点「加进卡片」放进「邸报生词」卡片集（没有就新做一个）。意思来自开源的英汉词典 ECDICT（`tools/en-dict.mjs` 挑出常用的五万多个词，生成 `js/endict/`，一个字母一个文件，点到哪个字母才下载那个）。
-- 报道下面是「今日一图」（维基共享资源每天选的一张照片，写着作者和许可；中文说明来自中文维基百科的「每日图片」）和「历史上的今天」（维基百科编者挑的几件事），都是每 15 分钟拿新闻时顺便从维基百科拿的。
-- 来源是逐家核对过条款选的：美国之音、NASA 是美国政府的作品（美国之音转载美联社的照片不放）；自由亚洲电台允许非商业、教育用途转载，每篇写着它要求的署名；卫报用开放平台的 API，按它的规定只留 24 小时、原样显示、放「Powered by The Guardian」标志、仅供个人非商业阅读；卫报标了「法律敏感」的，文章上面写明「这篇涉及正在进行的诉讼，内容可能会被修改」；KFF Health News 用 CC BY-NC-ND 4.0 许可，写着记者、链回原文，通讯社的照片不放；Global Voices 用 CC BY 3.0，图不放。快讯只放标题和链接。
-- 每 15 分钟自动更新：GitHub Actions 跑 `tools/news.mjs`（`.github/workflows/news.yml`），放到仓库的 `news` 分支（`latest.json` 和一篇一个的全文 `a/`，每次整个覆盖）。温故从 GitHub 拿（拿不到再试 jsDelivr），存在这台设备上，断网也能看上次的（卫报的过了 24 小时就删）。在 GitHub 的 Actions › 新闻 › Run workflow 可以马上更新一次。
-- GitHub 的定时靠不住，所以每次拿完新闻自己排下一次（「接力」：先在仓库 Settings › Environments 的 `news-wait` 环境里等 14 分钟）。要停就在 Actions › 新闻 里 Disable workflow；接力断了，手动 Run workflow 一次就又接上。新闻一个小时没更新时，邸报最上面会提醒网站的主人（同步设置用的是放网站的那个 GitHub 账号的设备才看得到），点提醒里的链接直接到那一页。
+- 在左上角 ☰ 的「邸报」，点了选「中文」（香港 Yahoo 新闻；Yahoo 没有简体中文版）或「English」（Yahoo News），在新的网页里打开。
+- v1.92 以前是温故自己的新闻页（快讯、报道、每日猜词……）；天气栏、今日一图、历史上的今天搬到了首页，每日猜词和报道里点词查意思去掉了。
+
+### 首页的天气、今日一图、历史上的今天
+
+- 在首页「今日」的最下面。
+- 天气栏照报纸的天气版：今天的详细情况（体感、降水概率、风、湿度、紫外线、空气质量、日出日落、月相、昨天的气温）、生活提示（穿衣、带伞、防晒）、以后 7 天、世界大城市的天气。没填过地方时点「填城市看天气」，可以填城市，也可以用现在的位置；以后点「换城市」换（天气来自免费的 Open-Meteo；城市名来自 BigDataCloud；位置只留到两位小数，存在这台设备上）。
+- 「今日一图」是维基共享资源每天选的一张照片，写着作者和许可，中文说明来自中文维基百科的「每日图片」；「历史上的今天」是维基百科编者挑的几件事。
+
+### 新闻自动更新
+
+- 财经新闻、首页的今日一图和历史上的今天都由 `tools/news.mjs` 拿：GitHub Actions 每 15 分钟跑一次（`.github/workflows/news.yml`），放到仓库的 `news` 分支（`latest.json`，每次整个覆盖）。温故从 GitHub 拿（拿不到再试 jsDelivr），存在这台设备上，断网也能看上次的。在 GitHub 的 Actions › 新闻 › Run workflow 可以马上更新一次。
+- `tools/news.mjs` 还在拿以前邸报的快讯和报道（`latest.json` 的 `items` 和一篇一个的全文 `a/`），旧版的温故还在用。来源是逐家核对过条款选的（见 `tools/news.mjs` 开头）。
+- GitHub 的定时靠不住，所以每次拿完新闻自己排下一次（「接力」：先在仓库 Settings › Environments 的 `news-wait` 环境里等 14 分钟）。要停就在 Actions › 新闻 里 Disable workflow；接力断了，手动 Run workflow 一次就又接上。新闻一个小时没更新时，财经页最上面会提醒网站的主人（同步设置用的是放网站的那个 GitHub 账号的设备才看得到），点提醒里的链接直接到那一页。
 - 卫报的 API 要密钥：在卫报开放平台免费申请，放进仓库 Settings › Secrets and variables › Actions，名字是 `GUARDIAN_API_KEY`。没有密钥就不拿卫报，别的照常。
 
 ### 财经
 
 - 在左上角 ☰ 的「财经」。上面是金价和汇率，下面是财经新闻，分「中文」「English」两页。
 - 金价是国际现货金价，来自 [gold-api.com](https://gold-api.com/)（不用注册），开着页面每分钟更新一次。汇率是欧洲央行每个工作日公布的参考汇率（经 [Frankfurter](https://frankfurter.dev/) 拿），跟前一天比涨跌，涨红跌绿。断网时显示上次拿到的。
-- 财经新闻只有标题和链接，点了去原网站：中文是中新网、香港电台、中央社、德国之声的财经新闻；English 是 CNBC、NPR、CBS MoneyWatch、DW、France 24 和美联储的货币政策新闻。跟邸报一起由 `tools/news.mjs` 每 15 分钟拿一次（放在 `latest.json` 的 `fin` 里），留三天（美联储留一个星期）。
+- 财经新闻只有标题和链接，点了去原网站：中文是中新网、香港电台、中央社、德国之声的财经新闻；English 是 CNBC、NPR、CBS MoneyWatch、DW、France 24 和美联储的货币政策新闻。由 `tools/news.mjs` 每 15 分钟拿一次（放在 `latest.json` 的 `fin` 里），留三天（美联储留一个星期）。
 
 ### 广播
 
-- 在左上角 ☰ 的「广播」。上面搜电台（台名、种类，比如 BBC、中国之声、jazz；也能搜地方：城市名列出附近的台，国家名列出那个国家的台），没搜的时候列「收藏」「附近的台」（按邸报天气定的地方，方圆 80 公里）和「热门」（一个列表：听的人最多的中文台在前，后面接全世界的）。点一个台就放，再点暂停；☆ 收藏。收藏跟着卡片同步。
+- 在左上角 ☰ 的「广播」。上面搜电台（台名、种类，比如 BBC、中国之声、jazz；也能搜地方：城市名列出附近的台，国家名列出那个国家的台），没搜的时候列「收藏」「附近的台」（按首页天气定的地方，方圆 80 公里）和「热门」（一个列表：听的人最多的中文台在前，后面接全世界的）。点一个台就放，再点暂停；☆ 收藏。收藏跟着卡片同步。
 - 放着的台在广播页最上面有大面板：播放 / 暂停、收藏、「定时停」（15 / 30 / 60 分钟后自己停）、音量（电脑上）、关掉。
 - 电台目录来自 [Radio Browser](https://www.radio-browser.info/)（免费、大家一起维护）；放的是电台自己的直播，只列 https 的。
 - 换到别的页面广播接着响，屏幕最下面浮着播放条（全屏的游戏页上不显示）。锁屏、耳机的按钮也能暂停。iPad App 锁屏时也接着响。
@@ -206,8 +207,8 @@ node tools/news.mjs   # 拿新闻，写成 news/（自己电脑上的新闻页�
   - `edit.js` 编辑卡片集、`fileimport.js` 文件导入、`export.js` 导出、`cardedit.js` 卡片快速编辑、`aiprompt.js` 提示词按钮
   - `cards.js` 单词卡、`learn.js` 学习、`exam.js` 测试、`review.js` 今日复习、`plan.js` 计划与复习设置对话框、`optimize.js` 参数优化、`stats.js` 统计、`diagram.js` 标注图
   - `mistakes.js` 题目集（v1.63 以前叫错题集；所有题目集、一个题目集）、`mistakeedit.js` 记录与编辑、`mistakereview.js` 重做、`mistakeimport.js` 拍照录入、`sat.js` SAT（选题、题目表、一道题、导入）
-  - `gamehub.js`、`gameshell.js`、`match.js`、`blast.js`、`blocks.js`、`gems.js`、`gamequiz.js`：学习游戏；`wordle.js`：邸报的每日猜词；`arcade.js`、`pinball.js`、`draft.js`：游戏厅
-  - `share.js` 分享、`quizlet.js` Quizlet 书签、`sync.js` 同步设置、`pet.js` 温温、`examlist.js` 考前清单、`read.js` 阅读（书架、目录、读一篇、每日一首）、`news.js` 新闻（中文、English：快讯和报道；一篇全文）
+  - `gamehub.js`、`gameshell.js`、`match.js`、`blast.js`、`blocks.js`、`gems.js`、`gamequiz.js`：学习游戏；`arcade.js`、`pinball.js`、`draft.js`：游戏厅
+  - `share.js` 分享、`quizlet.js` Quizlet 书签、`sync.js` 同步设置、`pet.js` 温温、`examlist.js` 考前清单、`read.js` 阅读（书架、目录、读一篇、每日一首）、`news.js` 财经页新闻的页面架子、`homedaily.js` 首页的天气、今日一图、历史上的今天
 - 数据与逻辑
   - `js/store.js` 存储；`js/merge.js` 合并；`js/sync.js` GitHub 同步；`js/backup.js` 备份；`js/media.js` 图片与录音（IndexedDB）
   - `js/srs.js` 间隔复习（`js/vendor/fsrs.js`：ts-fsrs，MIT）；`js/plan.js` 每日计划；`js/revlog.js` 复习记录；`js/optimize.js`、`js/optimize-worker.js` 参数优化（改写自 fsrs-rs，BSD-3-Clause）
@@ -215,12 +216,12 @@ node tools/news.mjs   # 拿新闻，写成 news/（自己电脑上的新闻页�
   - `js/reading.js` 阅读：拿书、搜索、做卡片、每日一首、收藏和读到哪；`js/library/` 书的原文（`books.js` 书目，简体在 `js/library/`、繁体在 `js/library/hant/`，由 `tools/library.mjs` 从 chinese-poetry 生成，宋词的缺字照《全宋词》补；`readings.js` 读音、`yizhu/` 注释和译文是手写的）
   - `js/chess.js` 国际象棋：打分、每一步的好坏、准确率（规则用 `js/vendor/chess.js`：chess.js，BSD-2-Clause）；`js/chessdata.js` 分数、存的棋局怎么清理和合并；`js/chessengine.js` 干鳕鱼引擎（`js/vendor/stockfish/`：Stockfish 19，GPL-3.0）；`js/chesscom.js` 从 chess.com 拿棋和分数；`js/chesscoach.js` 讲解的话（跟教练下时）；`js/chessvoice.js` 复盘时每个教练的说法；`js/chessbook.js` 开局谱（`js/chessbook-data.js` 由 `tools/chess-book.mjs` 生成）；`js/chessskills.js` 技巧；`js/chessexplorer.js` 开局浏览器（资料在 `js/explorer/`）；`js/chesspeople.js` 对手和教练（性格、说的话）；`js/chessbot.js` 对手按分数怎么走（校准过的参数、爱好、开局）；`js/views/chess.js` 页面，`js/views/chessboard.js` 棋盘，`js/views/chessface.js` 人物头像，`js/views/chessicons.js` 好坏和技巧的图标；`img/chess/` 棋子图
   - `js/radio.js` 广播：Radio Browser 搜电台、热门、收藏；`js/views/radio.js` 广播页，`js/views/radiobar.js` 底下的播放条（换页面接着响）
-  - `js/weather.js` 邸报的天气（Open-Meteo）；`js/wordle.js` 每日猜词的规则，`js/words.js` 词表（`tools/words.mjs` 从 SCOWL 生成）
+  - `js/weather.js` 首页的天气（Open-Meteo）
   - `js/finance.js` 财经：汇率（Frankfurter）、金价（gold-api.com）、财经新闻（`latest.json` 的 `fin`）；`js/views/finance.js` 页面
-  - `js/news.js` 邸报（新闻）：从 news 分支拿 `latest.json` 和全文、存在 IndexedDB（卫报的 24 小时后删）、分组；`tools/news.mjs` 从各家的 RSS、央视的新闻列表和卫报的 API 拿新闻（GitHub Actions 每 15 分钟跑一次：`.github/workflows/news.yml`）；`img/` 卫报的「Powered by」标志
+  - `js/news.js` 从 news 分支拿 `latest.json`、存在 IndexedDB、分组；`tools/news.mjs` 从各家的 RSS、央视的新闻列表、卫报的 API 和维基百科拿（GitHub Actions 每 15 分钟跑一次：`.github/workflows/news.yml`）
   - `js/mistakes.js` 错题与题目集（含旧题目的自动分组）；`js/sat.js` SAT 题库（导入、按 Question ID 去重、官方的分类和技能、题目表的筛选和排序）；`js/mistakeimport.js` 错题的 AI 识别；`js/cardimport.js` 卡片的 AI 识别；`js/aitext.js` 从 AI 回复中提取 JSON、转换 LaTeX；`js/quiz.js` 旧题目集转换
   - `js/parse.js` 粘贴文本；`js/cardfile.js` 文件导入导出（`js/xlsx.js`、`js/csv.js`、`js/anki.js`、`js/zip.js`、`js/sqlite.js`、`js/vendor/fzstd.js`：MIT）
-  - `js/games.js`、`js/blocks.js`、`js/gems.js`、`js/wordle.js` 游戏规则；`js/pinball.js`、`js/pinball3d.js`（`js/vendor/three.js`：MIT）、`js/pinart.js`、`js/pindmd.js`、`js/pinsound.js` 弹珠台；`js/draft.js`（规则）、`js/draftdata.js`（出身、事件、路口、结局）人生草稿；`js/arcade.js` 游戏厅的成绩与进度
+  - `js/games.js`、`js/blocks.js`、`js/gems.js` 游戏规则；`js/pinball.js`、`js/pinball3d.js`（`js/vendor/three.js`：MIT）、`js/pinart.js`、`js/pindmd.js`、`js/pinsound.js` 弹珠台；`js/draft.js`（规则）、`js/draftdata.js`（出身、事件、路口、结局）人生草稿；`js/arcade.js` 游戏厅的成绩与进度
   - `js/speech.js` 朗读；`js/recorder.js` 录音；`js/sound.js`、`js/unlock.js` 音效；`js/dict.js` 词典；`js/rich.js` 文字格式；`js/cardview.js` 卡片显示；`js/diagram.js` 标注图；`js/search.js` 搜索；`js/print.js` 打印；`js/share.js` 分享链接；`js/quizlet.js` 书签；`js/qr.js`（`js/vendor/qrcode.js`：MIT）二维码；`js/scan.js` 认二维码（`js/vendor/jsqr.js`：jsQR，Apache-2.0）；`js/pet.js` 温温；`js/examlist.js` 考前清单
 - `sw.js`、`manifest.webmanifest`：离线使用与添加到主屏幕
 - `ios/`：iPhone / iPad App。App 本身只是一个网页框（`WebViewController.swift`），编译时 `copy-web.sh` 按 `sw.js` 的清单把网页文件复制进 App；网页通过 `js/platform.js` 判断是否在 App 中。`make-icon.swift` 生成 App 图标
@@ -232,10 +233,8 @@ node tools/news.mjs   # 拿新闻，写成 news/（自己电脑上的新闻页�
 
 [PolyForm Strict 1.0.0](LICENSE)：可查看代码、个人使用，不可修改后再发布或商用。
 城市名找地方用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 的 Nominatim（地名 © OpenStreetMap 的贡献者）和 Open-Meteo 的地名搜索（`js/places.js`）。
-每日猜词的词表（`js/words.js`）来自 [SCOWL](http://wordlist.aspell.net/)（许可原文见 `js/LICENSE-scowl.txt`）。
-邸报点词查意思的英汉词典（`js/endict/`）来自 [ECDICT](https://github.com/skywind3000/ECDICT)（MIT，许可原文见 `js/LICENSE-ecdict.txt`）。
-邸报的「今日一图」「历史上的今天」来自[维基百科](https://www.wikipedia.org/)和[维基共享资源](https://commons.wikimedia.org/)：文字是 CC BY-SA 4.0，每张图按它自己的许可（页面上写着作者和许可）。农历来自香港天文台的「公历与农历日期对照表」。
-新闻（仓库的 `news` 分支）的版权归各家：美国之音、NASA 的是美国政府的作品；自由亚洲电台的按它的条款转载（Copyright © 1998-2023, RFA. Used with the permission of Radio Free Asia）；卫报的来自卫报开放平台（Powered by The Guardian，仅供个人、非商业阅读）；快讯和财经新闻的各家只有标题和链接。`img/guardian-powered-*.png` 是卫报提供的标志，只按卫报开放平台的规定用。
+首页的「今日一图」「历史上的今天」来自[维基百科](https://www.wikipedia.org/)和[维基共享资源](https://commons.wikimedia.org/)：文字是 CC BY-SA 4.0，每张图按它自己的许可（页面上写着作者和许可）。
+新闻（仓库的 `news` 分支）的版权归各家：美国之音、NASA 的是美国政府的作品；自由亚洲电台的按它的条款转载（Copyright © 1998-2023, RFA. Used with the permission of Radio Free Asia）；卫报的来自卫报开放平台（Powered by The Guardian，仅供个人、非商业阅读）；快讯和财经新闻的各家只有标题和链接。
 书库原文（`js/library/`）来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，许可原文见 `js/library/LICENSE-chinese-poetry.txt`），简体由 OpenCC 转换。
 国际象棋的引擎是 [Stockfish](https://github.com/official-stockfish/Stockfish) 19 的网页版（[Stockfish.js](https://github.com/nmrugg/stockfish.js)，`js/vendor/stockfish/`），按 GPL-3.0 发布（许可原文见 `js/vendor/stockfish/COPYING.txt`，来源和源代码见同一文件夹的 `README.txt`），是单独的程序，温故只是跟它传话；棋子图是 Cburnett 画的那一套（维基共享资源，BSD 许可，见 `img/chess/LICENSE.txt`）；规则库 chess.js（BSD-2-Clause，许可原文在 `js/vendor/chess.js` 开头）；开局谱来自 Lichess 整理的 [chess-openings](https://github.com/lichess-org/chess-openings)（公有领域 / CC0），中文开局名是温故自己翻的。开局浏览器的统计（`js/explorer/`，只有数字，没有放棋局）是用这些棋算的：[Lichess 开放棋局库](https://database.lichess.org/)的网上计分棋（CC0）和比赛直播棋局（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，所以 `js/explorer/master/` 也按 CC BY-SA 4.0 给别人用）、KingBase Lite 2019（[archive.org](https://archive.org/details/KingBaseLite2019)）、[PGN Mentor](https://www.pgnmentor.com/files.html) 的名人棋局；`tools/chess-explorer.mjs` 算。
 第三方代码按其各自许可：`js/vendor/` 中的 ts-fsrs、fzstd、qrcode-generator、three.js（均为 MIT）；`js/optimize.js` 改写自 fsrs-rs（BSD-3-Clause，许可原文见文件末尾）。

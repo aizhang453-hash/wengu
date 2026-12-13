@@ -1,4 +1,5 @@
 // 首页「今日」: 今天要做的 (新词、复习、错题, 连续学习几天)、各卡片集今天的份 (只有定了计划的), 下面是所有卡片集和文件夹。
+// 最下面天气、今日一图、历史上的今天 (v1.92 从邸报搬来, 见 homedaily.js)
 // 备份、同步、复习的设置都在设置页 (settings.js)
 
 import { examBanner } from './examlist.js';
@@ -12,6 +13,7 @@ import { dueMistakes } from '../mistakes.js';
 import { qsetTile } from './mistakes.js';
 import { inApp, inZhixin } from '../platform.js';
 import { dailyCard } from './read.js';
+import { homeDaily } from './homedaily.js';
 
 const WEEKDAYS = '日一二三四五六';
 const num = (n) => n.toLocaleString('zh-CN');
@@ -232,6 +234,7 @@ export function renderHome({ store, go }) {
           ? null
           : h('p', { class: 'muted' }, '还没有卡片集。', h('a', { href: '#/new' }, '新建'), ' 或 ', h('a', { href: '#/import' }, '导入'), '。'),
       qsetSection(store),
+      homeDaily(),
     ),
   };
 }
