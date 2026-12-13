@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseHtml, decode, blocksFrom, parseRss, itemFrom, cctvItems, isVideo, isOpinion, voaArticle, guardianItem, merge, collect, wirePhoto, idOf, options, SOURCES, RFA_CREDIT, wikiText, otdText, otdOf, picOf, zhPicPage } from '../tools/news.mjs';
-import { validIndex, loadIndex, newsBases, NEWS_BASES, brokenMinutes, ownsSite, ACTIONS_URL, byDay, dayLabel, agoText, seenIds, markSeen, SEEN_KEY, todayOf, localDay } from '../js/news.js';
+import { validIndex, loadIndex, newsBases, NEWS_BASES, brokenMinutes, ownsSite, ACTIONS_URL, todayOf, localDay } from '../js/news.js';
 
 options.gap = 0; // 测试不用等
 
@@ -256,24 +256,6 @@ test('新闻: 文件像不像样', () => {
   assert.equal(validIndex({ ...DATA, items: [] }), false);
 });
 
-test('新闻页: 按日子分、日子、几小时前', () => {
-  assert.deepEqual(
-    byDay([{ at: '2026-11-11T09:00:00' }, { at: '2026-11-11T08:00:00' }, { at: '2026-11-10T23:00:00' }]).map((d) => [d.day, d.items.length]),
-    [
-      ['2026-11-11', 2],
-      ['2026-11-10', 1],
-    ],
-  );
-  assert.equal(dayLabel('2026-11-11', '2026-11-11'), '今天');
-  assert.equal(dayLabel('2026-11-10', '2026-11-11'), '昨天');
-  assert.equal(dayLabel('2026-11-08', '2026-11-11'), '11月8日 星期日');
-  assert.equal(dayLabel('2025-12-31', '2026-01-02'), '2025年12月31日 星期三');
-  assert.equal(agoText(ago(0.01), NOW), '刚刚');
-  assert.equal(agoText(ago(0.5), NOW), '30 分钟前');
-  assert.equal(agoText(ago(3), NOW), '3 小时前');
-  assert.equal(agoText(ago(49), NOW), '2 天前');
-});
-
 test('新闻页: 从哪拿 — 先 GitHub 再 jsDelivr (自己电脑上先用本地的); 拿不到、格式不对的换下一个', async () => {
   assert.deepEqual(NEWS_BASES, ['https://raw.githubusercontent.com/aizhang453-hash/wengu/news/', 'https://cdn.jsdelivr.net/gh/aizhang453-hash/wengu@news/']);
   assert.deepEqual(newsBases({ hostname: 'aizhang453-hash.github.io', href: 'https://aizhang453-hash.github.io/wengu/' }), NEWS_BASES);
@@ -441,18 +423,7 @@ test('今日一图、历史上的今天: 拿 UTC 的昨天、今天、明天三�
   }
 });
 
-test('邸报: 点过的记在这台设备上, 三天后忘掉 (v1.81); 今日一图按这台设备的日期挑', () => {
-  const map = new Map();
-  const storage = { getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)) };
-  markSeen('a', { storage, now: NOW });
-  markSeen('b', { storage, now: NOW + 1000 });
-  assert.deepEqual([...seenIds(storage, NOW + 2000)].sort(), ['a', 'b']);
-  assert.deepEqual([...seenIds(storage, NOW + 3 * 86400000 + 500)], ['b']);
-  markSeen('c', { storage, now: NOW + 3 * 86400000 + 500 }); // 存的时候顺便把过期的扔掉
-  assert.deepEqual(Object.keys(JSON.parse(map.get(SEEN_KEY))).sort(), ['b', 'c']);
-  map.set(SEEN_KEY, '坏了');
-  assert.deepEqual([...seenIds(storage, NOW)], []);
-  assert.deepEqual([...seenIds(null, NOW)], []);
+test('今日一图按这台设备的日期挑', () => {
   const today = localDay(new Date(NOW).toISOString());
   assert.deepEqual(todayOf({ days: { [today]: { zh: [1] } } }, NOW), { zh: [1] });
   assert.equal(todayOf({ days: {} }, NOW), null);

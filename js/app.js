@@ -15,7 +15,7 @@
 //   #/read                书斋 (书库): 古代启蒙读物 (#/read/<书> 目录, #/read/<书>/<第几篇> 读一篇)
 //   #/read/author/<作者>  作者页: 书斋里他的所有作品
 //   #/news...             以前的邸报 (v1.92 邸报改成 ☰ 菜单里打开 Yahoo 新闻, 这些网址现在打开首页)
-//   #/finance             财经 (v1.89): 金价、汇率、财经新闻 (#/finance/en 英文新闻)
+//   #/finance...          以前的财经页 (v1.93 财经改成 ☰ 菜单里打开雅虎财经, 这些网址现在打开首页)
 //   #/radio               广播 (v1.78): 全世界的网络电台, 搜、收藏; 底下的播放条换页面接着响
 //   #/chess               国际象棋 (v1.82): 跟电脑下 (#/chess/play)、复盘 (#/chess/review/<编号>); 页面代码用到才加载 (views/chess.js)
 //   #/settings            设置 (复习、同步、备份、温温)
@@ -74,7 +74,6 @@ import { renderMistakeImport } from './views/mistakeimport.js';
 import { renderSat, renderSatResults, renderSatQuestion, renderSatImport } from './views/sat.js';
 import { renderSettings } from './views/settings.js';
 import { renderLibrary, renderBook, renderPiece, renderAuthor } from './views/read.js';
-import { renderFinance } from './views/finance.js';
 import { GAME_KEYS } from './games.js';
 import { SyncManager, loadConfig, expiryInfo } from './sync.js';
 import { installAudioUnlock } from './unlock.js';
@@ -164,7 +163,7 @@ function parse(hash) {
   if (parts[0] === 'quizlet') return { page: 'quizlet' };
   if (parts[0] === 'settings') return { page: 'settings' };
   if (parts[0] === 'radio') return { page: 'radio' };
-  if (parts[0] === 'finance') return { page: 'finance', lang: parts[1] === 'en' ? 'en' : 'zh' };
+  if (parts[0] === 'finance') return { page: 'home' }; // 以前的财经页 (v1.93 改成打开雅虎财经)
   if (parts[0] === 'chess') return { page: 'chess', sub: parts.slice(1) };
   if (parts[0] === 'pet') return { page: 'pet' };
   if (parts[0] === 'read' && parts[1] === 'author' && parts[2]) return { page: 'author', name: parts[2] }; // 作者页 (v1.71)
@@ -251,7 +250,6 @@ function render() {
   else if (route.page === 'author') view = renderAuthor(ctx, route.name);
   else if (route.page === 'read-piece') view = renderPiece(ctx, route.id, route.n);
   else if (route.page === 'radio') view = renderRadio(ctx);
-  else if (route.page === 'finance') view = renderFinance(ctx, route.lang);
   else if (route.page === 'chess') view = chessView(ctx, route.sub);
   else if (route.page === 'sync') view = renderSync(ctx, route.sub, route.data);
   else if (route.page === 'share') view = renderShareImport(ctx, route.code);
@@ -414,6 +412,9 @@ setTimeout(() => {
 try {
   localStorage.removeItem('wengu:ai');
   localStorage.removeItem('wengu:ai-api');
+  // v1.92 邸报、v1.93 财经页去掉了: 点过哪几条新闻、存着的金价汇率也删掉
+  localStorage.removeItem('wengu:news-seen');
+  localStorage.removeItem('wengu:finance');
 } catch {
   // 删不掉就算了
 }

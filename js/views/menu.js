@@ -1,4 +1,4 @@
-// 左边的菜单 (顶上的 ☰ 点开): 今日、题目集、SAT、书斋、新闻、统计; 更多 (学习游戏、游戏厅、文件夹、温温); 设置。
+// 左边的菜单 (顶上的 ☰ 点开): 今日、题目集、SAT、书斋、邸报、财经、广播、国际象棋、统计; 更多 (学习游戏、游戏厅、文件夹、温温); 设置。
 // 顶上的「新建」: 新建卡片集、导入卡片、新建题目集、记录错题、拍照录入错题、新建文件夹, 都在这一个菜单里
 
 import { h, icon, menuButton, openDialog } from '../dom.js';
@@ -9,12 +9,13 @@ import { newFolder } from './folder.js';
 import { newQsetDialog, qsetHref } from './mistakes.js';
 
 // 顶上的「新建」换成点开的菜单 (没开 JavaScript 时还是个去 #/new 的链接)
-// 邸报 (v1.92, 用户要的): 不再是温故自己的新闻页, 点了挑中文 (香港 Yahoo 新闻) 还是英文 (Yahoo News), 在新的网页里打开
+// 邸报 (v1.92)、财经 (v1.93), 用户要的: 不再是温故自己的页面, 点了挑中文还是英文, 在新的网页里打开
 // Yahoo 没有简体中文版, 中文只有台湾、香港两个 (繁体), 用户选了香港的
 export const YAHOO = { zh: 'https://hk.news.yahoo.com/', en: 'https://www.yahoo.com/news/' };
-function yahooNews() {
+export const YAHOO_FIN = { zh: 'https://hk.finance.yahoo.com/', en: 'https://finance.yahoo.com/' };
+function yahooPick(title, urls) {
   const link = (href, text) => h('a', { class: 'btn', href, target: '_blank', rel: 'noopener', onclick: () => dialog.close() }, text);
-  const dialog = openDialog({ title: '邸报', body: h('div', { class: 'row yahoo-pick' }, link(YAHOO.zh, '中文'), link(YAHOO.en, 'English')) });
+  const dialog = openDialog({ title, body: h('div', { class: 'row yahoo-pick' }, link(urls.zh, '中文'), link(urls.en, 'English')) });
 }
 
 function setupNewMenu({ store, go }) {
@@ -99,8 +100,8 @@ export function setupMenu({ store, go, syncer, pet = null }) {
         item('#/mistakes', 'book', '题目集', { badge: mistakes, match: starts('#/mistakes') }),
         item('#/sat', 'pencil', 'SAT', { match: starts('#/sat') }),
         item('#/read', 'read', '书斋', { match: starts('#/read') }),
-        action('news', '邸报', yahooNews),
-        item('#/finance', 'finance', '财经', { match: starts('#/finance') }),
+        action('news', '邸报', () => yahooPick('邸报', YAHOO)),
+        action('finance', '财经', () => yahooPick('财经', YAHOO_FIN)),
         item('#/radio', 'radio', '广播', { match: starts('#/radio') }),
         item('#/chess', 'chess', '国际象棋', { match: starts('#/chess') }),
         item('#/stats', 'chart', '统计', { match: starts('#/stats') }),

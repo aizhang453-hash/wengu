@@ -1,8 +1,10 @@
 // 首页最下面的天气、今日一图、历史上的今天 (v1.92: 原来在邸报页上; 邸报改成去 Yahoo 新闻, 这三样用户要放首页)
-// 天气数据: Open-Meteo (见 ../weather.js); 今日一图、历史上的今天: 跟财经新闻同一个文件 (../news.js 的 latest.json, tools/news.mjs 的 wikiDays)
+// 天气数据: Open-Meteo (见 ../weather.js); 今日一图、历史上的今天: 新闻的文件 (../news.js 的 latest.json, tools/news.mjs 的 wikiDays)
+// v1.93: 财经页改成去雅虎财经, 原来在财经页上的「自动更新可能断了」提醒 (只给网站主人看) 搬到这里 (用户选的)
 
 import { h, fill, openDialog } from '../dom.js';
-import { cachedIndex, loadIndex, todayOf } from '../news.js';
+import { cachedIndex, loadIndex, todayOf, brokenMinutes, ownsSite, ACTIONS_URL, FRESH_MS } from '../news.js';
+import { loadConfig } from '../sync.js';
 import { savedPlace, savePlace, loadWeather, loadWorld, locate, searchPlaces, weatherText, windText, uvText, aqiText, moonPhase, lifeTips } from '../weather.js';
 
 const WIKI_MAX_AGE = 60 * 60 * 1000; // 维基的这两样 6 小时才换一次, 一个小时内拿过的不再拿
@@ -158,11 +160,21 @@ function historyBox(today) {
   );
 }
 
+// 自动更新断了 (一个小时没有新的, v1.77): 只提醒网站的主人, 给去 GitHub 接上的链接
+function brokenNote(rec) {
+  const min = rec?.data && !rec.stale ? brokenMinutes(rec.data) : 0;
+  if (!min) return null;
+  return h('p', { class: 'news-broken' }, `新闻已经 ${min < 120 ? `${min} 分钟` : `${Math.floor(min / 60)} 小时`}没更新了，自动更新可能断了。`, ext(ACTIONS_URL, '去 GitHub 点「Run workflow」接上'));
+}
+
 // 首页用的: 天气一块, 下面今日一图、历史上的今天 (先画存着的, 再去拿新的)
 export function homeDaily() {
+  const owner = ownsSite(loadConfig());
+  const note = h('div', { class: 'home-broken' });
   const wiki = h('div', { class: 'home-wiki' });
   let shown = null;
-  const paint = (rec) => {
+  const paint = (rec, fresh = false) => {
+    if (owner && fresh) fill(note, brokenNote(rec));
     const today = rec?.data ? todayOf(rec.data) : null;
     const key = JSON.stringify(today);
     if (!today || key === shown) return;
@@ -172,9 +184,10 @@ export function homeDaily() {
   cachedIndex()
     .then((rec) => {
       paint(rec);
-      return loadIndex({ maxAge: WIKI_MAX_AGE });
+      // 网站主人要看自动更新断没断: 五分钟内拿过的才算数
+      return loadIndex({ maxAge: owner ? FRESH_MS : WIKI_MAX_AGE });
     })
-    .then(paint)
+    .then((rec) => paint(rec, true))
     .catch(() => {});
-  return h('div', { class: 'home-daily' }, weatherBox(), wiki);
+  return h('div', { class: 'home-daily' }, weatherBox(), note, wiki);
 }

@@ -9948,23 +9948,12 @@ button.pick-row:hover {
   border-color: var(--accent);
 }
 
-/* ==== 新闻 (v1.74 的邸报; v1.92 邸报改成打开 Yahoo 新闻, 留下财经页用的、首页的天气、今日一图、历史上的今天) ==== */
+/* ==== 新闻 (v1.74 的邸报; v1.92 邸报、v1.93 财经改成打开 Yahoo, 留下首页的天气、今日一图、历史上的今天、断了的提醒) ==== */
 
-/* 邸报 (v1.92): ☰ 菜单里点了弹的小框, 中文、English 两个一样宽 */
+/* 邸报 (v1.92)、财经 (v1.93): ☰ 菜单里点了弹的小框, 中文、English 两个一样宽 */
 .yahoo-pick .btn {
   flex: 1;
   justify-content: center;
-}
-.news-wait {
-  padding: 40px 0;
-  text-align: center;
-}
-
-.news-head-tools {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
 }
 
 /* 自动更新断了 (只给网站主人看) */
@@ -9981,38 +9970,6 @@ button.pick-row:hover {
 .news-broken a {
   margin-left: 6px;
   color: var(--accent);
-  font-weight: 600;
-}
-
-.news-stale {
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--mid-soft);
-  font-size: 0.9rem;
-}
-
-/* 中文 | English */
-.news-langs {
-  display: inline-flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface-2);
-}
-
-.news-lang {
-  padding: 5px 16px;
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.92rem;
-  text-decoration: none;
-}
-
-.news-lang.on {
-  background: var(--surface);
-  box-shadow: var(--shadow);
-  color: var(--text);
   font-weight: 600;
 }
 
@@ -10219,122 +10176,11 @@ button.pick-row:hover {
   }
 }
 
-/* 哪一家 (红字) */
-.news-src {
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-/* 来源的说明 (Global Voices: 志愿者撰稿) */
-.news-src-tag {
-  margin-left: 6px;
-  padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 400;
-}
-
-/* 快讯: 一个大方块 */
-.news-flash {
-  margin-bottom: 30px;
-  padding: 16px 20px 12px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.news-flash-head {
-  margin: 0 0 10px;
-  font-size: 1.25rem;
-}
-
-.news-live-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 24 小时内的全列出来, 在方块里面上下翻 */
-.news-flash-list {
-  max-height: min(460px, 60vh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.news-live-list li {
-  border-top: 1px solid var(--line);
-}
-
-.news-live-row {
-  display: flex;
-  gap: 12px;
-  padding: 9px 2px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.news-live-row:hover .news-live-title {
-  color: var(--accent);
-}
-
-.news-live-time {
-  flex: none;
-  width: 2.9em;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.75;
-}
-
-.news-live-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.news-live-title {
-  line-height: 1.55;
-}
-
-@media (max-width: 640px) {
-  .news-flash {
-    padding: 14px 14px 10px;
-    border-radius: 14px;
-  }
-}
-
 .news-credit {
   margin-top: 6px;
   color: var(--muted);
   font-size: 0.8rem;
   overflow-wrap: anywhere;
-}
-
-/* 评论文章 (v1.81): 台名后面一个小框 */
-.news-op {
-  margin-left: 6px;
-  padding: 0 5px;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  color: var(--accent);
-  font-size: 0.72rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.news-live-src {
-  display: flex;
-  align-items: center;
-}
-
-/* 点过的 (v1.81): 标题变灰 */
-.news-live-row.seen .news-live-title {
-  color: var(--muted);
 }
 
 /* 今日一图、历史上的今天 (v1.81) */
@@ -10408,179 +10254,6 @@ button.pick-row:hover {
   font-family: var(--font-serif);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-/* ==== 财经 (v1.89): #/finance ====
-   财经                                   几分钟前更新 刷新
-   ┌ 金价 ────────┐ ┌ 汇率 ───────────── 欧洲央行 12月4日 ┐
-   │ 3,795.15 美元/盎司 │ │ 美元   6.6706   +0.18%                │
-   └──────────────┘ └──────────────────────────────────┘
-   ┌ 新闻                                中文 | English ┐  (跟邸报的快讯同一个样子)
-   涨红跌绿 (照国内的习惯) */
-.fin-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 16px;
-}
-
-.fin-top h1 {
-  margin: 0;
-}
-
-.fin-market {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
-  align-items: start;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.fin-card {
-  padding: 16px 20px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  box-shadow: var(--shadow);
-}
-
-.fin-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 12px;
-  margin-bottom: 10px;
-}
-
-.fin-head h2 {
-  margin: 0;
-  font-size: 1.25rem;
-}
-
-.fin-src {
-  display: inline-flex;
-  gap: 8px;
-  color: var(--muted);
-}
-
-.fin-src a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.fin-src a:hover {
-  color: var(--accent);
-}
-
-.fin-stale {
-  color: var(--bad);
-}
-
-.fin-prices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 28px;
-}
-
-.fin-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-  margin: 0 0 6px;
-}
-
-.fin-price strong {
-  font-size: 1.8rem;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.3;
-}
-
-.fin-unit {
-  color: var(--muted);
-}
-
-.fin-fx {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.fin-fx th,
-.fin-fx td {
-  padding: 6px 4px;
-  border-top: 1px solid var(--line);
-  text-align: right;
-}
-
-.fin-fx thead th {
-  padding-top: 0;
-  border-top: 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 400;
-}
-
-.fin-fx tbody th {
-  font-weight: 400;
-  text-align: left;
-}
-
-.fin-chg {
-  color: var(--muted);
-}
-
-.fin-chg.up {
-  color: var(--accent);
-}
-
-.fin-chg.down {
-  color: var(--good);
-}
-
-.fin-news-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  margin-bottom: 6px;
-}
-
-.fin-news-head .news-flash-head {
-  margin: 0;
-}
-
-.fin-news-list {
-  max-height: min(640px, 75vh);
-}
-
-/* 今天、昨天、12月3日 星期四: 在方块里翻的时候停在上面 */
-.fin-news-list li.fin-day {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  padding: 10px 2px 4px;
-  border-top: 0;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-@media (max-width: 640px) {
-  .fin-market {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-  }
-
-  .fin-card {
-    padding: 14px;
-    border-radius: 14px;
-  }
 }
 
 /* ==== 广播 (v1.78): #/radio, 和底下浮着的播放条 ==== */
