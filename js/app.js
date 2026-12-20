@@ -17,6 +17,7 @@
 //   #/news...             以前的邸报 (v1.92 邸报改成 ☰ 菜单里打开 Yahoo 新闻, 这些网址现在打开首页)
 //   #/finance...          以前的财经页 (v1.93 财经改成 ☰ 菜单里打开雅虎财经, 这些网址现在打开首页)
 //   #/radio               广播 (v1.78): 全世界的网络电台, 搜、收藏; 底下的播放条换页面接着响
+//   #/health              公共卫生 (v1.94): 传染病模型 (#/health/epidemic); 页面代码用到才加载 (views/health.js)
 //   #/chess               国际象棋 (v1.82): 跟电脑下 (#/chess/play)、复盘 (#/chess/review/<编号>); 页面代码用到才加载 (views/chess.js)
 //   #/settings            设置 (复习、同步、备份、温温)
 //   #/pet                 小乌龟温温的小窝 (长大、心情、装扮、起名字)
@@ -165,6 +166,7 @@ function parse(hash) {
   if (parts[0] === 'radio') return { page: 'radio' };
   if (parts[0] === 'finance') return { page: 'home' }; // 以前的财经页 (v1.93 改成打开雅虎财经)
   if (parts[0] === 'chess') return { page: 'chess', sub: parts.slice(1) };
+  if (parts[0] === 'health') return { page: 'health', sub: parts.slice(1) };
   if (parts[0] === 'pet') return { page: 'pet' };
   if (parts[0] === 'read' && parts[1] === 'author' && parts[2]) return { page: 'author', name: parts[2] }; // 作者页 (v1.71)
   if (parts[0] === 'read') return parts[2] ? { page: 'read-piece', id: parts[1], n: parts[2] } : parts[1] ? { page: 'read-book', id: parts[1] } : { page: 'read' };
@@ -251,6 +253,7 @@ function render() {
   else if (route.page === 'read-piece') view = renderPiece(ctx, route.id, route.n);
   else if (route.page === 'radio') view = renderRadio(ctx);
   else if (route.page === 'chess') view = chessView(ctx, route.sub);
+  else if (route.page === 'health') view = healthView(ctx, route.sub);
   else if (route.page === 'sync') view = renderSync(ctx, route.sub, route.data);
   else if (route.page === 'share') view = renderShareImport(ctx, route.code);
   else if (route.page === 'quizlet') view = renderQuizlet(ctx);
@@ -274,6 +277,23 @@ function chessView(ctx, sub) {
     .then(({ renderChess }) => {
       if (current !== view) return;
       const v = renderChess(ctx, sub);
+      box.replaceWith(v.el);
+      view.el = v.el;
+      view.cleanup = v.cleanup;
+      if (v.title) document.title = `${v.title} · 温故`;
+    })
+    .catch(() => fill(box, h('p', {}, '打开失败，看看网连上没有，再刷新一下。')));
+  return view;
+}
+
+// 公共卫生的页面 (连模型几十 KB) 打开时才加载
+function healthView(ctx, sub) {
+  const box = h('section', { class: 'health-page' }, h('p', { class: 'muted' }, '正在打开……'));
+  const view = { title: '公共卫生', el: box };
+  import('./views/health.js')
+    .then(({ renderHealth }) => {
+      if (current !== view) return;
+      const v = renderHealth(ctx, sub);
       box.replaceWith(v.el);
       view.el = v.el;
       view.cleanup = v.cleanup;

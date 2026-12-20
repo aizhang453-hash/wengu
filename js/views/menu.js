@@ -104,6 +104,7 @@ export function setupMenu({ store, go, syncer, pet = null }) {
         action('finance', '财经', () => yahooPick('财经', YAHOO_FIN)),
         item('#/radio', 'radio', '广播', { match: starts('#/radio') }),
         item('#/chess', 'chess', '国际象棋', { match: starts('#/chess') }),
+        item('#/health', 'health', '公共卫生', { match: starts('#/health') }),
         item('#/stats', 'chart', '统计', { match: starts('#/stats') }),
         folders.length
           ? [

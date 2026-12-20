@@ -29,6 +29,7 @@
 | **SAT** | 自己的 SAT 题库：从官方题库导出 PDF，连同提示词发给 AI，再把回复粘贴回来；同一个 Question ID 不会重复加入；照官方题库的样子选科目、分类，按难度、技能筛，选好就刷题 |
 | **书斋** | 古诗文原文免费读（以前叫「阅读」），书架分四层：诗词（唐诗三百首、宋词三百首、千家诗）、经典与古文（论语、古文观止）、启蒙读物（三字经、百家姓、千字文、弟子规、声律启蒙、增广贤文、朱子家训、幼学琼林）、古典小说（西游记，一回一回读）；每日一首、搜索、收藏、目录里的「接着读」、简体 / 繁体、朗读；《古文观止》里 33 篇名篇有注释、译文、出自这篇的成语和名句；搜索也能搜成语；一键做成「接下句」「字词」「成语」卡片集来背 |
 | **国际象棋** | 跟电脑下（8 个对手，每人一个分，从 250 到最强，会说话）；跟教练下（5 个教练，边下边教，走错了能收回）；复盘：每一步标出好坏（妙着、好棋、开局谱、最佳……失误、大错）、准确率、棋局等级、开局 / 战术 / 战略 / 残局、局势曲线，教练按自己的性格一步一步讲还会念出来，「下一页」「解析」，15 个技巧；棋从 chess.com 拿（填用户名）或粘贴棋谱；引擎是干鳕鱼（Stockfish 19） |
+| **公共卫生** | 学习用的数学模型（数字是假设的，不是真实预测）。传染病：选一种病或自己设，看每天新增、住院、四类人、各年龄；按年龄分 9 组、5 个地方的接触数据；口罩、封城、隔离、疫苗四种政策和「跟不用政策比」；让电脑找最好的办法；运气（同一个设置跑很多次）；模拟好几年。另外还有 1978 年学校流感（拿真实数据让电脑找最合适的数）、谣言、蚊子传的病、僵尸、糖尿病 |
 | **广播** | 全世界的网络电台：搜（台名、种类、城市、国家）、正在播放的大面板、睡觉定时、收藏（同步）、附近的台、热门；换页面接着响 |
 | **邸报** | 打开 Yahoo 新闻：中文是香港 Yahoo 新闻，English 是 Yahoo News |
 | **财经** | 打开雅虎财经：中文是香港雅虎财经，English 是 Yahoo Finance |
@@ -138,6 +139,21 @@
 - 复盘时讲解的教练在首页「换教练」里换。人物都是编的，没有用真人。
 - 引擎是 [Stockfish 19](https://stockfishchess.org/)（「干鳕鱼」）的网页版：默认轻量版（1.8 MB）；设置里能换成完整版（99 MB，更强，点了才下载，只存在那台设备上）。走法写成中文棋书的样子：王、后、车、象、马、兵（马f3、象×c4）。
 
+### 公共卫生
+
+- 在左上角 ☰ 的「公共卫生」，六页：传染病、1978 年学校流感、谣言、蚊子传的病、僵尸、糖尿病。每页都是左边结果和图、右边能收起来的设置。
+- 「传染病」：上面选一种病（新冠早期、季节性流感、1918 年大流感、麻疹）或「自己设」；左边是结果和图（每天新增、住院、四类人、各年龄、运气），图上手指或鼠标指着看那天的数；右边是设置（病、住院和去世、人口、防控政策、运气、好几年）。
+- 模型：人按年龄分 9 组（0–9 岁……80 岁以上），分成没得过、潜伏、生病、隔离、住院、好了、去世、打了疫苗几类；床位不够时，没床的重病人更容易去世。
+- 选病时：R0 和「一代传一代几天」照那种病，「一代传一代」的天数潜伏、生病各算一半；「比新冠早期严重几倍」调到被传染的人里去世的比例跟那种病差不多。非典、埃博拉、天花去世的比例太高，这个模型做不出来。
+- 「运气」：同一个设置跑很多次，每一小段时间里谁被传染、谁好了都像掷骰子；在后台算，不卡网页。
+- 「让电脑找最好的办法」（在防控政策里）：封城哪天开始最好、看住院人数开开关关、疫苗先给谁打。
+- 「1978 年学校流感」：英国一所寄宿学校 763 个男生、14 天每天卧床几人的真实数据。拖滑块让模型的线贴近黑点，或者点「让电脑找最合适的数字」（误差平方和最小，Nelder–Mead）。简单模型：卧床的人会传染别人；细模型：卧床以前传染别人、卧床以后被隔开，每段拆成 5 道门，同时对上卧床和恢复期两组数。
+- 「谣言」：没听过、在传、听过不传了、先看到辟谣四类人（Maki–Thompson 模型）；能加「慢慢没兴趣」和辟谣。
+- 「蚊子传的病」：登革热、疟疾或自己设；人和蚊子各分几类（Ross–Macdonald 模型加潜伏期）；三种灭蚊办法：清积水、喷药、蚊帐和驱蚊水。
+- 「僵尸」：照 Munz 等 2009 的论文；能加复活、解药、每隔几天集中消灭。
+- 「糖尿病」：中国的人按一岁一组，分血糖正常、糖尿病前期、糖尿病，一年一年往后算到 2100 年；用全国调查倒推每个年龄每年变病的机会；能加前期的人少吃多动、全民预防。
+- 模型照作者自己用 R 写的传染病模型改写成 JavaScript；`tools/health-data.R`、`tools/health-more.R` 从 R 版导出资料（`js/health/data.js`、`places-prem.js`、`school-data.js`、`ncd-data.js`）和用来核对的结果（`tests/fixtures/health-r.json`、`health-more-r.json`），`tests/health-model.test.js`、`tests/health-more.test.js` 拿 JavaScript 版算的跟 R 版比。
+
 ### 导入
 
 - 粘贴 Quizlet 导出的文本，或使用 Quizlet 一键导入书签（设置 › 其他）。
@@ -235,4 +251,5 @@ node tools/news.mjs   # 拿新闻，写成 news/（自己电脑上的新闻页�
 新闻（仓库的 `news` 分支）的版权归各家：美国之音、NASA 的是美国政府的作品；自由亚洲电台的按它的条款转载（Copyright © 1998-2023, RFA. Used with the permission of Radio Free Asia）；卫报的来自卫报开放平台（Powered by The Guardian，仅供个人、非商业阅读）；快讯和财经新闻的各家只有标题和链接。
 书库原文（`js/library/`）来自 [chinese-poetry](https://github.com/chinese-poetry/chinese-poetry)（MIT，许可原文见 `js/library/LICENSE-chinese-poetry.txt`），简体由 OpenCC 转换。
 国际象棋的引擎是 [Stockfish](https://github.com/official-stockfish/Stockfish) 19 的网页版（[Stockfish.js](https://github.com/nmrugg/stockfish.js)，`js/vendor/stockfish/`），按 GPL-3.0 发布（许可原文见 `js/vendor/stockfish/COPYING.txt`，来源和源代码见同一文件夹的 `README.txt`），是单独的程序，温故只是跟它传话；棋子图是 Cburnett 画的那一套（维基共享资源，BSD 许可，见 `img/chess/LICENSE.txt`）；规则库 chess.js（BSD-2-Clause，许可原文在 `js/vendor/chess.js` 开头）；开局谱来自 Lichess 整理的 [chess-openings](https://github.com/lichess-org/chess-openings)（公有领域 / CC0），中文开局名是温故自己翻的。开局浏览器的统计（`js/explorer/`，只有数字，没有放棋局）是用这些棋算的：[Lichess 开放棋局库](https://database.lichess.org/)的网上计分棋（CC0）和比赛直播棋局（[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，所以 `js/explorer/master/` 也按 CC BY-SA 4.0 给别人用）、KingBase Lite 2019（[archive.org](https://archive.org/details/KingBaseLite2019)）、[PGN Mentor](https://www.pgnmentor.com/files.html) 的名人棋局；`tools/chess-explorer.mjs` 算。
+公共卫生的资料：人口来自联合国《世界人口展望 2019》（CC BY 3.0 IGO）；接触数据是上海的接触调查（Zhang 等，[Zenodo 10.5281/zenodo.3878754](https://doi.org/10.5281/zenodo.3878754)，CC BY 4.0）、英国的 POLYMOD 调查（Mossong 等，[Zenodo 10.5281/zenodo.3874557](https://doi.org/10.5281/zenodo.3874557)，CC BY-NC 4.0），三个「推算」的地方来自 Prem 等 2021（[synthetic-contact-matrices](https://github.com/kieshaprem/synthetic-contact-matrices)，GPL-3.0，单独放在 `js/health/places-prem.js`，也按 GPL-3.0 给别人用）；各年龄住院、去世的比例来自 [Verity 等 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7158570/)；几种病的 R0、代间隔、去世比例来自 [Biggerstaff 等 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4169819/)、[Vink 等 2014](https://academic.oup.com/aje/article/180/9/865/2739204)、[美国疾控中心](https://www.cdc.gov/flu/about/burden/index.html)、[Taubenberger 和 Morens 2006](https://pmc.ncbi.nlm.nih.gov/articles/PMC3291398/)、[Li 等 2020](https://pubmed.ncbi.nlm.nih.gov/31995857/)、[Lipsitch 等 2003](https://pmc.ncbi.nlm.nih.gov/articles/PMC2760158/)、世界卫生组织等。1978 年学校流感的数据来自《英国医学杂志》1978 年 3 月 4 日的报告「Influenza in a boarding school」（[PMC1603269](https://pmc.ncbi.nlm.nih.gov/articles/PMC1603269/)），原文只有图，每天的数字是 De Vries 等 2006《A Course in Mathematical Biology》从图上读的（R 的 [outbreaks](https://github.com/reconverse/outbreaks) 扩展包，MIT）。谣言模型照 Daley 和 Kendall 1964（[doi:10.1038/2041118a0](https://doi.org/10.1038/2041118a0)）、Maki 和 Thompson 1973、[Sudbury 1985](https://www.cambridge.org/core/journals/journal-of-applied-probability/article/abs/proportion-of-the-population-never-hearing-a-rumour/F9EE12882FFF0F34E0F5E743D3E4177B)；蚊子传的病照 [Smith 等 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3320609/) 的 Ross–Macdonald 模型，登革热的潜伏期和在蚊子身体里的天数来自 [Chan 和 Johansson 2012](https://pmc.ncbi.nlm.nih.gov/articles/PMC3511440/)，别的数是假设的；僵尸照 Munz 等 2009「When Zombies Attack!」。糖尿病：人口、去世比例、出生来自联合国《世界人口展望 2024》（CC BY 3.0 IGO），各年龄有糖尿病和前期的比例来自 [Li 等 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7186854/)（BMJ，表 3），糖尿病人去世风险的倍数来自 [Bragg 等 2017](https://doi.org/10.1001/jama.2016.19720)，前期回到正常的速度照 [Tabák 等 2012](https://pubmed.ncbi.nlm.nih.gov/22683128/)，少吃多动的效果来自大庆研究（[Li 等 2008](https://pubmed.ncbi.nlm.nih.gov/18502303/)）。
 第三方代码按其各自许可：`js/vendor/` 中的 ts-fsrs、fzstd、qrcode-generator、three.js（均为 MIT）；`js/optimize.js` 改写自 fsrs-rs（BSD-3-Clause，许可原文见文件末尾）。

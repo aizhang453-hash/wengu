@@ -11804,3 +11804,551 @@ body.radio-on:has(.radio-page) .radio-bar {
 .mk-question.sat-snippet {
   font-weight: 400;
 }
+
+/* ---- 公共卫生 (v1.94) ---- */
+.health-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+
+.health-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  box-shadow: var(--shadow);
+  transition: transform 0.12s, border-color 0.12s;
+}
+
+.health-tile strong {
+  font-size: 1.1rem;
+}
+
+.health-tile:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+
+
+.health-art {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+
+
+.health-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 18px;
+}
+
+.epi-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 780px) {
+  .epi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.epi-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 520px) {
+  .epi-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.epi-num {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.epi-num strong {
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.epi-num .small:empty::before {
+  content: '\00a0';
+}
+
+.epi-warn {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--mid-soft);
+  color: var(--mid);
+  font-size: 0.92rem;
+}
+
+.epi-warn.bad {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.epi-card {
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.epi-chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.epi-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.epi-tab {
+  padding: 4px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.epi-tab.on {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+
+.epi-chart {
+  position: relative;
+  min-height: 280px;
+}
+
+@media (max-width: 520px) {
+  .epi-card {
+    padding: 10px 10px 8px;
+  }
+
+  .epi-tab {
+    padding: 4px 8px;
+    font-size: 0.84rem;
+  }
+}
+
+.epi-note {
+  margin: 10px 2px 0;
+}
+
+.epi-luck {
+  margin: 0 0 6px;
+}
+
+.epi-wait {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  min-height: 280px;
+  text-align: center;
+}
+
+.epi-progress {
+  overflow: hidden;
+  width: min(240px, 100%);
+  height: 6px;
+  margin: 6px auto;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.epi-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width 0.2s;
+}
+
+/* 图 */
+.hc {
+  position: relative;
+}
+
+.hc-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.hc-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.hc-tick {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hc-cursor {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.hc-tip {
+  position: absolute;
+  top: 6px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.hc-tip i,
+.hc-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.hc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.hc-legend i.line {
+  width: 16px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2.5px solid var(--c);
+  vertical-align: middle;
+}
+
+.hc-legend i.line.dash {
+  border-top-style: dashed;
+}
+
+.hc-gap {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.6;
+}
+.hc-legend i.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.hc-legend i.band {
+  width: 12px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--c);
+  opacity: 0.35;
+}
+
+/* 各年龄 */
+.age-table {
+  display: grid;
+  gap: 4px;
+  padding: 4px 0;
+}
+
+.age-row {
+  display: grid;
+  grid-template-columns: 3.4em minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.age-row.vax {
+  grid-template-columns: 3.4em minmax(0, 1.2fr) minmax(0, 1fr) 5em;
+}
+
+.age-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4em;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+}
+
+.age-track i {
+  display: block;
+  height: 14px;
+  min-width: 1px;
+  border-radius: 3px;
+  opacity: 0.8;
+}
+
+.age-bar em {
+  font-style: normal;
+  white-space: nowrap;
+}
+
+/* 糖尿病: 两年并排, 数字是「1,234 万」那么长 */
+.age-table.ncd .age-row {
+  grid-template-columns: 3.4em minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.age-table.ncd .age-bar {
+  grid-template-columns: minmax(0, 1fr) 4.8em;
+}
+
+.age-num {
+  text-align: right;
+}
+
+/* 右边的设置 */
+.epi-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.epi-sec {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.epi-sec summary {
+  padding: 10px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+.epi-sec summary::-webkit-details-marker {
+  display: none;
+}
+
+.epi-sec summary::after {
+  content: '';
+  float: right;
+  width: 7px;
+  height: 7px;
+  margin-top: 7px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+
+.epi-sec[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.epi-sec-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 2px 14px 14px;
+}
+
+.hs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.hs-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hs-top strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.hs input[type='range'] {
+  width: 100%;
+  margin: 2px 0;
+  accent-color: var(--accent);
+}
+
+.hs-box,
+.hs-switch,
+.hs-span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.hs-box .input.tiny {
+  width: 7.5em;
+  text-align: right;
+}
+
+.hs-box select.input {
+  max-width: 60%;
+  font-size: 0.88rem;
+}
+
+.hs-span {
+  flex-wrap: wrap;
+}
+
+.hs-days {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hs-days .input.tiny.day {
+  width: 4.2em;
+  text-align: center;
+}
+
+.hs-switch {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.hs-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: -4px 0 4px;
+  padding: 10px 0 2px 12px;
+  border-left: 2px solid var(--line);
+}
+
+.hs-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hs-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hs-label {
+  margin-bottom: -6px;
+  font-size: 0.9rem;
+}
+
+.epi-compare {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.epi-best {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.epi-best:empty {
+  display: none;
+}
+
+.best-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.best-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.best-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.best-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.best-list .btn {
+  flex: none;
+}
